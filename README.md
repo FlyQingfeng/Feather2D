@@ -1,0 +1,122 @@
+# GameEngine
+
+基于 **C++17 + raylib + cJSON + CMake** 的轻量级 2D 游戏引擎，以静态库目标 `GameEngine` 提供，供多个游戏项目复用的独立仓库。
+
+当前版本：`2.1.0`
+
+## 目录结构
+
+```text
+GameEngine
+├── CMakeLists.txt
+├── include                 公共入口头文件（Engine.h / DefType.h / Logger.h）
+├── src
+│   ├── Actor                GameObject / Actor / 组件系统 / 类工厂
+│   ├── Animation            AnimationClip / Animator
+│   ├── Audio                多线程 AudioManager
+│   ├── Component            Component 基类与组件注册宏
+│   ├── Core                 FixedTimestep / Timer / FileWatcher / StateMachine / Tween / ObjectPool
+│   ├── Editor               SceneEditor 运行时场景编辑器
+│   ├── Event                EventBus 事件总线
+│   ├── Graphics             Renderer / CameraUtils / Camera2DFollow / SpriteRenderer
+│   ├── Input                InputManager
+│   ├── Particle             ParticleSystem
+│   ├── Physics              PhysicsWorld2D
+│   ├── Resource             ResourceManager / ResourceCache
+│   ├── Scene                SceneBase / SceneManager / Prefab
+│   ├── TileMap              TileMap
+│   ├── UI                   UICanvas / UIButton / UILabel / UIImage / UIScrollView / UILayout
+│   └── Utils                FileUtils / Math / Util
+├── tests                    EngineTests 引擎单元测试
+└── libs                     raylib（Windows 预编译库）与 cJSON 源码
+```
+
+## 主要能力
+
+- **核心**：固定时间步、定时器、文件监视、状态机、事件总线、对象池、补间动画（Tween + Easing）
+- **对象与组件**：`GameObject` / `Actor`、组件生命周期、`DECLARE_COMPONENT_CLASS` 组件工厂、组件 JSON 序列化
+- **场景**：`SceneBase` 自动对象调度、`SceneManager` 场景栈与延迟切换、`Prefab` JSON 场景加载/保存
+- **图形**：`Renderer` 封装、`SpriteRenderer` 组件、2D 相机坐标工具、`Camera2DFollow` 跟随控制器
+- **动画**：帧动画剪辑、播放控制、JSON 加载与保存、`Animator` 组件
+- **物理 2D**：重力、AABB 扫掠碰撞、单向平台、图层掩码、触发器、射线检测
+- **输入**：键盘/鼠标状态、命名动作绑定、JSON 绑定表、滚轮输入
+- **资源**：纹理/字体弱引用缓存、原地热重载、`FileWatcher` 轮询
+- **UI**：面板/文本/图片/按钮/滚动视图、通用拖拽、自动换行、布局计算、虚拟分辨率适配
+- **地图**：多层瓦片地图、碰撞查询、坐标转换、视口裁剪渲染
+- **特效**：粒子系统、对象池
+- **编辑器**：运行时选择、拖拽、网格吸附、删除
+- **音频**：独立音频线程、命令队列、音效/音乐、音量与静音
+
+## 构建与测试（独立构建）
+
+启动脚本或终端需使用与 raylib 匹配的 MinGW（Windows 下为 `C:/msys64/ucrt64`）。
+
+```powershell
+cmake -S . -B cmake-build-debug -G Ninja -DCMAKE_BUILD_TYPE=Debug `
+  -DCMAKE_C_COMPILER=C:/msys64/ucrt64/bin/gcc.exe `
+  -DCMAKE_CXX_COMPILER=C:/msys64/ucrt64/bin/c++.exe
+cmake --build cmake-build-debug
+ctest --test-dir cmake-build-debug --output-on-failure
+```
+
+`EngineTests` 覆盖核心、组件、动画、物理、UI、Tween、TileMap、粒子、对象池、Prefab、状态机、文件监视、相机、编辑器等逻辑。
+
+## 在其他项目中引用
+
+### 1. 同级目录 / 子模块（推荐）
+
+```cmake
+add_subdirectory(external/GameEngine)   # 或 ../GameEngine
+add_executable(MyGame ...)
+target_link_libraries(MyGame PRIVATE GameEngine)
+```
+
+推荐的仓库组织方式：
+
+- **同级目录**：`SuperMario/` 与 `GameEngine/` 并列，`SuperMario` 的 CMake 自动查找 `../GameEngine`
+- **Git 子模块**：
+  ```powershell
+  git submodule add https://github.com/<owner>/GameEngine.git external/GameEngine
+  ```
+
+`GameEngine` 的 `PUBLIC` 包含目录已经导出引擎头文件、raylib 与 cJSON 头文件，游戏项目只需链接 `GameEngine`（或 `GameEngine::GameEngine`），无需单独链接 raylib/cJSON。
+
+### 2. CMake FetchContent
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(GameEngine
+  GIT_REPOSITORY https://github.com/<owner>/GameEngine.git
+  GIT_TAG main)
+FetchContent_MakeAvailable(GameEngine)
+target_link_libraries(MyGame PRIVATE GameEngine)
+```
+
+### 3. 使用示例
+
+```cpp
+#include "Engine.h"
+
+int main() {
+    if (!Engine::initialize("My Game", 1200, 600))
+        return -1;
+    Engine::setTargetFPS(60);
+
+    while (!Engine::shouldClose()) {
+        Engine::update();
+        Engine::beginDraw();
+        Engine::render();
+        Engine::endDraw();
+    }
+    Engine::shutdown();
+}
+```
+
+更多模块用法示例可参考各模块头文件与下游项目（如 SuperMario）的接入代码。
+
+## 第三方依赖
+
+- [raylib](https://www.raylib.com)（zlib 许可），Windows 预编译库位于 `libs/raylib/`
+- [cJSON](https://github.com/DaveGamble/cJSON)（MIT 许可），源码位于 `libs/cjson/`
+
+详见 `THIRD_PARTY_NOTICES.md`。

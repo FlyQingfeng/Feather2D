@@ -1,0 +1,4 @@
+root = true
+
+[*.{h,cpp,c,json,txt,cmake}]
+charset = utf-8
