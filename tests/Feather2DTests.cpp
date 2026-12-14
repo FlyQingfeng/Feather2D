@@ -26,6 +26,16 @@ bool near(double a, double b, double eps = 1e-6) {
     return std::fabs(a - b) <= eps;
 }
 
+enum class ReflectedRarity { Common = 0, Rare = 1, Epic = 2 };
+
+struct ReflectedCard {
+    int id = 0;
+    float power = 0.0f;
+    bool rare = false;
+    std::string name;
+    ReflectedRarity rarity = ReflectedRarity::Common;
+};
+
 // Test object that does not touch raylib drawing.
 class AutoObject : public Feather2D::GameObject {
 public:
@@ -1199,7 +1209,7 @@ void testPrefab() {
         R"({"animations":{"idle":{"loop":true,"frameDuration":0.1,"frames":[
            {"x":0,"y":0,"width":16,"height":16},
            {"x":16,"y":0,"width":16,"height":16}]}}})"));
-    const std::string animGeneric = std::filesystem::u8path(animPath).generic_string();
+    const std::string animGeneric = Feather2D::FileUtils::ToPath(animPath).generic_string();
     const std::string animSceneJson =
         std::string(R"({"objects":[
           {"type":"FactoryObject","name":"animated","animator":{
@@ -1322,8 +1332,8 @@ void testFileWatcher() {
     const auto path = (dir / "engine_watcher_test.txt").string();
     const auto missingPath = (dir / "engine_watcher_missing.txt").string();
     std::error_code ec;
-    std::filesystem::remove(std::filesystem::u8path(path), ec);
-    std::filesystem::remove(std::filesystem::u8path(missingPath), ec);
+    std::filesystem::remove(Feather2D::FileUtils::ToPath(path), ec);
+    std::filesystem::remove(Feather2D::FileUtils::ToPath(missingPath), ec);
 
     EXPECT(Feather2D::FileUtils::WriteAllText(path, "v1"));
     std::vector<std::string> callbacks;
@@ -1340,7 +1350,7 @@ void testFileWatcher() {
 
     // Touch modification time into the future so change detection is deterministic.
     std::filesystem::last_write_time(
-        std::filesystem::u8path(path),
+        Feather2D::FileUtils::ToPath(path),
         std::filesystem::file_time_type::clock::now() + std::chrono::seconds(5), ec);
     EXPECT(!ec);
     auto changed = watcher.poll();
@@ -1349,7 +1359,7 @@ void testFileWatcher() {
     EXPECT(watcher.poll().empty());
 
     // Deletion is reported once; recreation is reported once.
-    std::filesystem::remove(std::filesystem::u8path(path), ec);
+    std::filesystem::remove(Feather2D::FileUtils::ToPath(path), ec);
     changed = watcher.poll();
     EXPECT(changed.size() == 1 && changed[0] == normalized);
     EXPECT(callbacks.size() == 2);
@@ -1373,8 +1383,8 @@ void testFileWatcher() {
     EXPECT(watcher.getWatchCount() == 0);
     EXPECT(watcher.poll().empty());
 
-    std::filesystem::remove(std::filesystem::u8path(path), ec);
-    std::filesystem::remove(std::filesystem::u8path(missingPath), ec);
+    std::filesystem::remove(Feather2D::FileUtils::ToPath(path), ec);
+    std::filesystem::remove(Feather2D::FileUtils::ToPath(missingPath), ec);
 }
 
 void testStateMachine() {
@@ -2037,6 +2047,86 @@ void testUIExtensions() {
     EXPECT(near(invalid.scale, 1.0));
 }
 
+void testReflection() {
+    using namespace Feather2D::Reflection;
+    EXPECT(memberCount<ReflectedCard>() == 5);
+    EXPECT((memberName<ReflectedCard, 0>() == "id"));
+    EXPECT((memberName<ReflectedCard, 1>() == "power"));
+    EXPECT((memberName<ReflectedCard, 2>() == "rare"));
+    EXPECT((memberName<ReflectedCard, 3>() == "name"));
+    EXPECT((memberName<ReflectedCard, 4>() == "rarity"));
+    EXPECT(hasMember<ReflectedCard>("name"));
+    EXPECT(!hasMember<ReflectedCard>("missing"));
+
+    constexpr auto infos = memberInfos<ReflectedCard>();
+    EXPECT(infos.size() == 5);
+    EXPECT(std::meta::identifier_of(infos[0]) == "id");
+    EXPECT(std::meta::identifier_of(infos[4]) == "rarity");
+
+    ReflectedCard card{7, 3.5f, true, "Fireball", ReflectedRarity::Epic};
+    EXPECT((getMember<ReflectedCard, 0>(card) == 7));
+    getMember<ReflectedCard, 0>(card) = 42;
+    EXPECT(card.id == 42);
+    const ReflectedCard &constCard = card;
+    EXPECT((getMember<ReflectedCard, 0>(constCard) == 42));
+
+    std::vector<std::string> names;
+    forEachMember(card, [&](std::string_view name, const auto &) {
+        names.emplace_back(name);
+    });
+    EXPECT(names.size() == 5 && names[3] == "name");
+
+    int intSum = 0;
+    forEachMember(card, [&](std::string_view, auto &value) {
+        if constexpr (std::is_same_v<std::remove_cvref_t<decltype(value)>, int>)
+            intSum += value;
+    });
+    EXPECT(intSum == 42);
+
+    cJSON *json = toJSON(card);
+    EXPECT(json != nullptr);
+    const cJSON *idJson = cJSON_GetObjectItem(json, "id");
+    const cJSON *powerJson = cJSON_GetObjectItem(json, "power");
+    const cJSON *rareJson = cJSON_GetObjectItem(json, "rare");
+    const cJSON *nameJson = cJSON_GetObjectItem(json, "name");
+    const cJSON *rarityJson = cJSON_GetObjectItem(json, "rarity");
+    EXPECT(cJSON_IsNumber(idJson) && near(idJson->valuedouble, 42.0));
+    EXPECT(cJSON_IsNumber(powerJson) && near(powerJson->valuedouble, 3.5, 1e-4));
+    EXPECT(cJSON_IsBool(rareJson) && cJSON_IsTrue(rareJson));
+    EXPECT(cJSON_IsString(nameJson) && std::string(nameJson->valuestring) == "Fireball");
+    EXPECT(cJSON_IsNumber(rarityJson) && near(rarityJson->valuedouble, 2.0));
+
+    ReflectedCard parsed;
+    EXPECT(fromJSON(parsed, json));
+    EXPECT(parsed.id == 42);
+    EXPECT(near(parsed.power, 3.5, 1e-4));
+    EXPECT(parsed.rare);
+    EXPECT(parsed.name == "Fireball");
+    EXPECT(parsed.rarity == ReflectedRarity::Epic);
+    cJSON_Delete(json);
+
+    // Missing fields keep their existing values.
+    cJSON *partial = cJSON_Parse(R"({"id":9,"rare":false})");
+    ReflectedCard kept{1, 2.5f, true, "Keep", ReflectedRarity::Rare};
+    EXPECT(fromJSON(kept, partial));
+    EXPECT(kept.id == 9);
+    EXPECT(near(kept.power, 2.5, 1e-4));
+    EXPECT(!kept.rare);
+    EXPECT(kept.name == "Keep");
+    EXPECT(kept.rarity == ReflectedRarity::Rare);
+    cJSON_Delete(partial);
+
+    // Invalid JSON / wrong field types are rejected.
+    cJSON *wrongType = cJSON_Parse(R"({"id":"bad"})");
+    ReflectedCard unchanged;
+    EXPECT(!fromJSON(unchanged, wrongType));
+    EXPECT(unchanged.id == 0);
+    cJSON_Delete(wrongType);
+    cJSON *notObject = cJSON_Parse("[1,2]");
+    EXPECT(!fromJSON(unchanged, notObject));
+    cJSON_Delete(notObject);
+}
+
 void testResourceCache() {
     Feather2D::ResourceCache<int> cache;
     int created = 0;
@@ -2112,6 +2202,7 @@ int main() {
     testSceneEditor();
     testTween();
     testUIExtensions();
+    testReflection();
     testResourceCache();
     if (failures == 0)
         std::printf("All engine checks passed\n");

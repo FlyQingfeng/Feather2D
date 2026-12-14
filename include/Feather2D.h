@@ -42,13 +42,14 @@
 #include "Graphics/CameraUtils.h"
 #include "Graphics/Camera2DFollow.h"
 #include "Editor/SceneEditor.h"
+#include "Reflection/Reflection.h"
 #include "Utils/FileUtils.h"
 #include "Scene/SceneBase.h"
 #include "Scene/SceneManager.h"
 #include "Scene/Prefab.h"
 
 // ============ 引擎版本 ============
-#define FEATHER2D_VERSION "2.1.0"
+#define FEATHER2D_VERSION "2.2.0"
 
 
 // ============ 引擎初始化 ============

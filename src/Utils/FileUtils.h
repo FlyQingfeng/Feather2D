@@ -35,6 +35,8 @@ namespace Feather2D {
         static bool SaveJSON(const std::string& path, cJSON* root, bool formatted = true);
 
         // 路径工具
+        // 将 UTF-8 字符串路径转换为 std::filesystem::path（替代已弃用的 u8path）
+        static std::filesystem::path ToPath(const std::string& path);
         static std::string GetDirectoryName(const std::string& path);
         static std::string GetFileName(const std::string& path);
         static std::string GetExtension(const std::string& path);

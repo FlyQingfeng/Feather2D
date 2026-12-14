@@ -1,15 +1,16 @@
 #include "FileWatcher.h"
+#include "Utils/FileUtils.h"
 
 namespace Feather2D {
 
 std::string FileWatcher::NormalizePath(const std::string &path) {
-    return std::filesystem::u8path(path).lexically_normal().generic_string();
+    return FileUtils::ToPath(path).lexically_normal().generic_string();
 }
 
 FileWatcher::Entry FileWatcher::readState(const std::string &path) {
     Entry entry;
     std::error_code ec;
-    const auto fsPath = std::filesystem::u8path(path);
+    const auto fsPath = FileUtils::ToPath(path);
     entry.exists = std::filesystem::exists(fsPath, ec);
     if (ec)
         entry.exists = false;

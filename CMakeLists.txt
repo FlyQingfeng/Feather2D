@@ -1,8 +1,9 @@
-cmake_minimum_required(VERSION 3.16)
-project(Feather2D VERSION 2.1 LANGUAGES CXX C)
+cmake_minimum_required(VERSION 3.25)
+project(Feather2D VERSION 2.2 LANGUAGES CXX C)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(CTest)
 
@@ -85,6 +86,15 @@ endif()
 target_compile_definitions(${PROJECT_NAME} PUBLIC
         $<$<CONFIG:Debug>:FEATHER2D_DEBUG>
 )
+
+# C++26 reflection is currently available in GCC 16+ behind -freflection.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(${PROJECT_NAME} PUBLIC -freflection)
+else()
+    message(WARNING
+            "Feather2D uses C++26 reflection (-freflection). "
+            "The current compiler may not support it; GCC 16+ is recommended.")
+endif()
 
 # ============ 安装规则（可选） ============
 install(TARGETS ${PROJECT_NAME}

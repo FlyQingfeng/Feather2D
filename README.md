@@ -1,8 +1,11 @@
 # Feather2D
 
-基于 **C++17 + raylib + cJSON + CMake** 的轻量级 2D 游戏引擎，以静态库目标 `Feather2D` 提供，供多个游戏项目复用的独立仓库。
+基于 **C++26 + raylib + cJSON + CMake** 的轻量级 2D 游戏引擎，以静态库目标 `Feather2D` 提供，供多个游戏项目复用的独立仓库。
 
-当前版本：`2.1.0`
+当前版本：`2.2.0`
+
+> 要求：CMake 3.25+，GCC 16+（使用 `-std=c++26 -freflection` 启用 C++26 反射）。
+> CMake 目标 `Feather2D` 会通过 `PUBLIC` 编译选项自动向使用方传递 `-freflection`。
 
 ## 目录结构
 
@@ -22,6 +25,7 @@ Feather2D
 │   ├── Input                InputManager
 │   ├── Particle             ParticleSystem
 │   ├── Physics              PhysicsWorld2D
+│   ├── Reflection           C++26 std::meta 反射工具与 JSON 序列化
 │   ├── Resource             ResourceManager / ResourceCache
 │   ├── Scene                SceneBase / SceneManager / Prefab
 │   ├── TileMap              TileMap
@@ -46,10 +50,11 @@ Feather2D
 - **特效**：粒子系统、对象池
 - **编辑器**：运行时选择、拖拽、网格吸附、删除
 - **音频**：独立音频线程、命令队列、音效/音乐、音量与静音
+- **反射（C++26 std::meta）**：成员枚举、成员名查询、成员反射访问/遍历、基于反射的 JSON 序列化与反序列化（支持 bool / 整数 / 浮点 / 枚举 / std::string 字段）
 
 ## 构建与测试（独立构建）
 
-启动脚本或终端需使用与 raylib 匹配的 MinGW（Windows 下为 `C:/msys64/ucrt64`）。
+需要 CMake 3.25+ 与支持 C++26 反射的编译器（Windows 下为 MSYS2 UCRT64 GCC 16+，对应 `C:/msys64/ucrt64`）。
 
 ```powershell
 cmake -S . -B cmake-build-debug -G Ninja -DCMAKE_BUILD_TYPE=Debug `
@@ -59,7 +64,7 @@ cmake --build cmake-build-debug
 ctest --test-dir cmake-build-debug --output-on-failure
 ```
 
-`Feather2DTests` 覆盖核心、组件、动画、物理、UI、Tween、TileMap、粒子、对象池、Prefab、状态机、文件监视、相机、编辑器等逻辑。
+`Feather2DTests` 覆盖核心、组件、动画、物理、UI、Tween、TileMap、粒子、对象池、Prefab、状态机、文件监视、相机、编辑器、C++26 反射与反射 JSON 序列化等逻辑。
 
 ## 在其他项目中引用
 
@@ -110,6 +115,34 @@ int main() {
     }
     Feather2D::shutdown();
 }
+```
+
+### 4. C++26 反射示例
+
+```cpp
+#include "Feather2D.h"
+
+struct Card {
+    int id = 0;
+    float power = 0.0f;
+    bool rare = false;
+    std::string name;
+};
+
+Card card{1, 3.5f, true, "Fireball"};
+
+// 枚举成员
+static_assert(Feather2D::Reflection::memberCount<Card>() == 4);
+static_assert(Feather2D::Reflection::memberName<Card, 3>() == "name");
+
+// 反射地读取/修改成员
+Feather2D::Reflection::getMember<Card, 0>(card) = 42;
+
+// 基于反射的 JSON 序列化
+cJSON *json = Feather2D::Reflection::toJSON(card);
+Card parsed;
+Feather2D::Reflection::fromJSON(parsed, json);
+cJSON_Delete(json);
 ```
 
 更多模块用法示例可参考各模块头文件与下游项目（如 SuperMario）的接入代码。

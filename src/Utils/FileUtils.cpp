@@ -4,27 +4,32 @@
 
 namespace Feather2D {
 
+std::filesystem::path FileUtils::ToPath(const std::string& path) {
+    return std::filesystem::path(
+        std::u8string(reinterpret_cast<const char8_t*>(path.data()), path.size()));
+}
+
 std::ifstream FileUtils::OpenRead(const std::string& path) {
     // 使用 filesystem 处理中文路径
-    return std::ifstream(std::filesystem::u8path(path));
+    return std::ifstream(ToPath(path));
 }
 
 std::ofstream FileUtils::OpenWrite(const std::string& path) {
-    return std::ofstream(std::filesystem::u8path(path));
+    return std::ofstream(ToPath(path));
 }
 
 bool FileUtils::Exists(const std::string& path) {
-    return std::filesystem::exists(std::filesystem::u8path(path));
+    return std::filesystem::exists(ToPath(path));
 }
 
 bool FileUtils::IsEmpty(const std::string& path) {
     if (!Exists(path)) return true;
-    return std::filesystem::file_size(std::filesystem::u8path(path)) == 0;
+    return std::filesystem::file_size(ToPath(path)) == 0;
 }
 
 std::uintmax_t FileUtils::GetSize(const std::string& path) {
     if (!Exists(path)) return 0;
-    return std::filesystem::file_size(std::filesystem::u8path(path));
+    return std::filesystem::file_size(ToPath(path));
 }
 
 std::string FileUtils::ReadAllText(const std::string& path) {
@@ -76,7 +81,7 @@ std::vector<std::string> FileUtils::ReadAllLines(const std::string& path) {
 
 bool FileUtils::WriteAllText(const std::string& path, const std::string& content) {
     // 确保目录存在
-    std::filesystem::path fsPath = std::filesystem::u8path(path);
+    std::filesystem::path fsPath = ToPath(path);
     if (fsPath.has_parent_path()) {
         std::filesystem::create_directories(fsPath.parent_path());
     }
@@ -143,19 +148,19 @@ bool FileUtils::SaveJSON(const std::string& path, cJSON* root, bool formatted) {
 }
 
 std::string FileUtils::GetDirectoryName(const std::string& path) {
-    return std::filesystem::u8path(path).parent_path().string();
+    return ToPath(path).parent_path().string();
 }
 
 std::string FileUtils::GetFileName(const std::string& path) {
-    return std::filesystem::u8path(path).filename().string();
+    return ToPath(path).filename().string();
 }
 
 std::string FileUtils::GetExtension(const std::string& path) {
-    return std::filesystem::u8path(path).extension().string();
+    return ToPath(path).extension().string();
 }
 
 std::string FileUtils::Combine(const std::string& path1, const std::string& path2) {
-    return (std::filesystem::u8path(path1) / path2).string();
+    return (ToPath(path1) / path2).string();
 }
 
 } // namespace Feather2D
