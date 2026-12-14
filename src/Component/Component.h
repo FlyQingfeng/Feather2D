@@ -2,15 +2,15 @@
 // Base class for components attached to a GameObject.
 //
 
-#ifndef ENGINE_COMPONENT_H
-#define ENGINE_COMPONENT_H
+#ifndef FEATHER2D_COMPONENT_H
+#define FEATHER2D_COMPONENT_H
 
 #include <memory>
 
 #include "cJSON.h"
 #include "Actor/ClassFactory.h"
 
-namespace Engine {
+namespace Feather2D {
 
     class GameObject;
 
@@ -53,7 +53,7 @@ namespace Engine {
         bool markedForRemoval_ = false;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
 // Registers a default-constructible Component subclass with ClassFactory<Component>.
 #define DECLARE_COMPONENT_CLASS(ClassName) \
@@ -63,12 +63,12 @@ public: \
 private: \
     struct AutoRegistrar_ { \
         AutoRegistrar_() { \
-            ::Engine::ClassFactory<::Engine::Component>::Instance().Register( \
-                #ClassName, []() -> std::shared_ptr<::Engine::Component> { \
+            ::Feather2D::ClassFactory<::Feather2D::Component>::Instance().Register( \
+                #ClassName, []() -> std::shared_ptr<::Feather2D::Component> { \
                     return std::make_shared<ClassName>(); \
                 }); \
         } \
     }; \
     inline static AutoRegistrar_ s_auto_registrar_instance_;
 
-#endif // ENGINE_COMPONENT_H
+#endif // FEATHER2D_COMPONENT_H

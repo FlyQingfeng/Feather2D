@@ -2,8 +2,8 @@
 // CPU particle system with pooled particles, configurable bursts and gravity.
 //
 
-#ifndef ENGINE_PARTICLESYSTEM_H
-#define ENGINE_PARTICLESYSTEM_H
+#ifndef FEATHER2D_PARTICLESYSTEM_H
+#define FEATHER2D_PARTICLESYSTEM_H
 
 #include <cstddef>
 #include <cstdint>
@@ -11,7 +11,7 @@
 
 #include "raylib.h"
 
-namespace Engine {
+namespace Feather2D {
 
     struct ParticleConfig {
         float lifetimeMin = 0.5f;
@@ -68,6 +68,6 @@ namespace Engine {
         std::uint32_t rngState_ = 0x12345678u;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_PARTICLESYSTEM_H
+#endif // FEATHER2D_PARTICLESYSTEM_H

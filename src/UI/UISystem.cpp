@@ -7,7 +7,7 @@
 #include "Input/InputManager.h"
 #include "Resource/ResourceManager.h"
 
-namespace Engine {
+namespace Feather2D {
 
 namespace {
 float measureText(const std::shared_ptr<Font> &font, const std::string &text, int fontSize,
@@ -389,4 +389,4 @@ void UICanvas::render() const {
     }
 }
 
-} // namespace Engine
+} // namespace Feather2D

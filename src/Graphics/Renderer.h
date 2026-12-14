@@ -9,7 +9,7 @@
 #include "raylib.h"
 #include <string>
 
-namespace Engine {
+namespace Feather2D {
 
     class Renderer {
     public:
@@ -33,6 +33,6 @@ namespace Engine {
         static void EndMode2D();
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
 #endif //SUPERMARIO_RENDERER_H

@@ -2,7 +2,7 @@
 
 #include <cmath>
 
-namespace Engine {
+namespace Feather2D {
 
 void Animator::addClip(const AnimationClip &clip) {
     clips_[clip.getName()] = clip;
@@ -222,4 +222,4 @@ Rectangle Animator::getCurrentFrameRect() const {
     return clip->getFrames()[static_cast<std::size_t>(index)].source;
 }
 
-} // namespace Engine
+} // namespace Feather2D

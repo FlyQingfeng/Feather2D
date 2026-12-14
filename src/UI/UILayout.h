@@ -2,14 +2,14 @@
 // Simple rectangle layout helpers for UI and card/grid arrangement.
 //
 
-#ifndef ENGINE_UILAYOUT_H
-#define ENGINE_UILAYOUT_H
+#ifndef FEATHER2D_UILAYOUT_H
+#define FEATHER2D_UILAYOUT_H
 
 #include <vector>
 
 #include "raylib.h"
 
-namespace Engine {
+namespace Feather2D {
 
     class UILayout {
     public:
@@ -26,6 +26,6 @@ namespace Engine {
         static Rectangle CenterIn(Rectangle outer, float width, float height);
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_UILAYOUT_H
+#endif // FEATHER2D_UILAYOUT_H

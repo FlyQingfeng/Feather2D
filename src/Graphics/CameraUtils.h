@@ -2,12 +2,12 @@
 // Camera2D coordinate conversion helpers (matches raylib's 2D camera math).
 //
 
-#ifndef ENGINE_CAMERAUTILS_H
-#define ENGINE_CAMERAUTILS_H
+#ifndef FEATHER2D_CAMERAUTILS_H
+#define FEATHER2D_CAMERAUTILS_H
 
 #include "raylib.h"
 
-namespace Engine {
+namespace Feather2D {
 
     // Screen coordinates use top-left origin; world coordinates use the same
     // space transformed by Camera2D (target, offset, rotation in degrees, zoom).
@@ -19,6 +19,6 @@ namespace Engine {
     // Axis-aligned bounding box in world space of the visible viewport.
     Rectangle CameraViewRect(const Camera2D &camera, int screenWidth, int screenHeight);
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_CAMERAUTILS_H
+#endif // FEATHER2D_CAMERAUTILS_H

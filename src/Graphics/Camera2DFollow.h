@@ -2,12 +2,12 @@
 // Camera2D follow helper with deadzone, smoothing and world bounds clamping.
 //
 
-#ifndef ENGINE_CAMERA2DFOLLOW_H
-#define ENGINE_CAMERA2DFOLLOW_H
+#ifndef FEATHER2D_CAMERA2DFOLLOW_H
+#define FEATHER2D_CAMERA2DFOLLOW_H
 
 #include "raylib.h"
 
-namespace Engine {
+namespace Feather2D {
 
     class Camera2DFollow {
     public:
@@ -53,6 +53,6 @@ namespace Engine {
         float sharpness_ = 0.0f;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_CAMERA2DFOLLOW_H
+#endif // FEATHER2D_CAMERA2DFOLLOW_H

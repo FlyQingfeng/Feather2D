@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace Engine {
+namespace Feather2D {
 
 std::vector<Rectangle> UILayout::Row(Rectangle area, int count, float spacing) {
     std::vector<Rectangle> result;
@@ -78,4 +78,4 @@ Rectangle UILayout::CenterIn(Rectangle outer, float width, float height) {
             outer.y + (outer.height - height) * 0.5f, width, height};
 }
 
-} // namespace Engine
+} // namespace Feather2D

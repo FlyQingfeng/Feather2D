@@ -2,8 +2,8 @@
 // Central texture/font loader with path-based ref-counted caching.
 //
 
-#ifndef ENGINE_RESOURCEMANAGER_H
-#define ENGINE_RESOURCEMANAGER_H
+#ifndef FEATHER2D_RESOURCEMANAGER_H
+#define FEATHER2D_RESOURCEMANAGER_H
 
 #include <memory>
 #include <string>
@@ -11,7 +11,7 @@
 #include "raylib.h"
 #include "Resource/ResourceCache.h"
 
-namespace Engine {
+namespace Feather2D {
 
     class ResourceManager {
     public:
@@ -49,6 +49,6 @@ namespace Engine {
         ResourceCache<Font> fonts_;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_RESOURCEMANAGER_H
+#endif // FEATHER2D_RESOURCEMANAGER_H

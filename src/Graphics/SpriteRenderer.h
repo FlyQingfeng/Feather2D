@@ -3,8 +3,8 @@
 // automatically use the current frame of an attached Animator.
 //
 
-#ifndef ENGINE_SPRITERENDERER_H
-#define ENGINE_SPRITERENDERER_H
+#ifndef FEATHER2D_SPRITERENDERER_H
+#define FEATHER2D_SPRITERENDERER_H
 
 #include <memory>
 #include <string>
@@ -12,7 +12,7 @@
 #include "Component/Component.h"
 #include "raylib.h"
 
-namespace Engine {
+namespace Feather2D {
 
     class SpriteRenderer : public Component {
         DECLARE_COMPONENT_CLASS(SpriteRenderer)
@@ -60,6 +60,6 @@ namespace Engine {
         bool flipY_ = false;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_SPRITERENDERER_H
+#endif // FEATHER2D_SPRITERENDERER_H

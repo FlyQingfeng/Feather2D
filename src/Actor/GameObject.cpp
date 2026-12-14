@@ -1,9 +1,9 @@
-// Engine/src/Core/GameObject.cpp
+// Feather2D/src/Core/GameObject.cpp
 #include "GameObject.h"
 #include "Scene/SceneBase.h"
 #include <iostream>
 
-namespace Engine {
+namespace Feather2D {
 
 GameObject::GameObject()
     :GameObject({0,0})
@@ -22,8 +22,8 @@ GameObject::GameObject(Vector2 pos)
     , markedForDestroy_(false)
     , transform_({1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1})  // 单位矩阵
 {
-#ifdef ENGINE_DEBUG
-    ENGINE_LOG_DEBUG("[GameObject] Created: %s", name_.c_str());
+#ifdef FEATHER2D_DEBUG
+    FEATHER2D_LOG_DEBUG("[GameObject] Created: %s", name_.c_str());
 #endif
 }
 
@@ -37,15 +37,15 @@ GameObject::~GameObject() {
             component->owner_ = nullptr;
     }
     components_.clear();
-#ifdef ENGINE_DEBUG
-    ENGINE_LOG_DEBUG("[GameObject] Destroyed: %s", name_.c_str());
+#ifdef FEATHER2D_DEBUG
+    FEATHER2D_LOG_DEBUG("[GameObject] Destroyed: %s", name_.c_str());
 #endif
 }
 
 // ============ 初始化 ============
 bool GameObject::init() {
-#ifdef ENGINE_DEBUG
-    ENGINE_LOG_DEBUG("[GameObject] Init: %s", name_.c_str());
+#ifdef FEATHER2D_DEBUG
+    FEATHER2D_LOG_DEBUG("[GameObject] Init: %s", name_.c_str());
 #endif
     return true;
 }
@@ -87,7 +87,7 @@ void GameObject::render() {
     DrawRectangleRec(getBounds(), color_);
     renderComponents();
 
-#ifdef ENGINE_DEBUG
+#ifdef FEATHER2D_DEBUG
     // Debug 模式绘制边界框
     DrawRectangleLinesEx(getBounds(), 1, GREEN);
 #endif
@@ -132,8 +132,8 @@ void GameObject::destroy() {
         if (component)
             component->owner_ = nullptr;
     }
-#ifdef ENGINE_DEBUG
-    ENGINE_LOG_DEBUG("[GameObject] Destroy: %s", name_.c_str());
+#ifdef FEATHER2D_DEBUG
+    FEATHER2D_LOG_DEBUG("[GameObject] Destroy: %s", name_.c_str());
 #endif
 }
 
@@ -170,4 +170,4 @@ bool GameObject::checkCollision(const GameObject* other) const {
     return CheckCollisionRecs(myBounds, otherBounds);
 }
 
-} // namespace Engine
+} // namespace Feather2D

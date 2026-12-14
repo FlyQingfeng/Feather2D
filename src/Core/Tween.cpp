@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace Engine {
+namespace Feather2D {
 
 float ApplyEasing(Easing easing, float t) {
     t = std::clamp(t, 0.0f, 1.0f);
@@ -102,4 +102,4 @@ bool TweenManager::hasTween(int id) const {
     return false;
 }
 
-} // namespace Engine
+} // namespace Feather2D

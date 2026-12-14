@@ -2,8 +2,8 @@
 // Created by Administrator on 2026/2/19.
 //
 
-#ifndef SUPERMARIOPROJECT_DEFTYPE_H
-#define SUPERMARIOPROJECT_DEFTYPE_H
+#ifndef FEATHER2D_DEFTYPE_H
+#define FEATHER2D_DEFTYPE_H
 #include <memory>
 
 
@@ -25,4 +25,4 @@ using Ptr = std::unique_ptr<T>;
 
 
 
-#endif //SUPERMARIOPROJECT_DEFTYPE_H
+#endif //FEATHER2D_DEFTYPE_H

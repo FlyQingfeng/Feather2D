@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace Engine {
+namespace Feather2D {
 
 namespace {
 float safeZoom(const Camera2D &camera) {
@@ -62,4 +62,4 @@ Rectangle CameraViewRect(const Camera2D &camera, int screenWidth, int screenHeig
     return {minX, minY, maxX - minX, maxY - minY};
 }
 
-} // namespace Engine
+} // namespace Feather2D

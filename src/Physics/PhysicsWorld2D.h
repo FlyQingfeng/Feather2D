@@ -3,8 +3,8 @@
 // resolution, one-way platforms, layers and raycasts.
 //
 
-#ifndef ENGINE_PHYSICSWORLD2D_H
-#define ENGINE_PHYSICSWORLD2D_H
+#ifndef FEATHER2D_PHYSICSWORLD2D_H
+#define FEATHER2D_PHYSICSWORLD2D_H
 
 #include <cstddef>
 #include <cstdint>
@@ -12,7 +12,7 @@
 
 #include "raylib.h"
 
-namespace Engine {
+namespace Feather2D {
 
     constexpr std::uint32_t kPhysicsLayerAll = 0xFFFFFFFFu;
 
@@ -88,6 +88,6 @@ namespace Engine {
         int nextId_ = 1;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_PHYSICSWORLD2D_H
+#endif // FEATHER2D_PHYSICSWORLD2D_H

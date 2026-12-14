@@ -2,8 +2,8 @@
 // Value tweening with easing, delay, looping and a manager for UI/gameplay animation.
 //
 
-#ifndef ENGINE_TWEEN_H
-#define ENGINE_TWEEN_H
+#ifndef FEATHER2D_TWEEN_H
+#define FEATHER2D_TWEEN_H
 
 #include <cmath>
 #include <cstddef>
@@ -14,7 +14,7 @@
 
 #include "raylib.h"
 
-namespace Engine {
+namespace Feather2D {
 
     enum class Easing {
         Linear,
@@ -210,6 +210,6 @@ namespace Engine {
         int nextId_ = 1;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_TWEEN_H
+#endif // FEATHER2D_TWEEN_H

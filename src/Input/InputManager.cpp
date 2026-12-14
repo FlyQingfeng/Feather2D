@@ -6,7 +6,7 @@
 #include "Utils/FileUtils.h"
 #include "cJSON.h"
 
-namespace Engine {
+namespace Feather2D {
 
 namespace {
 constexpr int kMaxKeyboardKey = 512; // Matches raylib's MAX_KEYBOARD_KEYS
@@ -310,4 +310,4 @@ int InputManager::KeyFromName(const std::string &name) {
     return it == names.end() ? 0 : it->second;
 }
 
-} // namespace Engine
+} // namespace Feather2D

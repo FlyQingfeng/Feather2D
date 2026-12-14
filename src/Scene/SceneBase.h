@@ -17,7 +17,7 @@
 #include "Actor/ClassFactory.h"
 
 
-namespace Engine {
+namespace Feather2D {
     class GameObject;
     class Actor;
 
@@ -73,10 +73,10 @@ namespace Engine {
 
     protected:
         std::unordered_map<std::string,int> gameObjectTypeNumMap_;
-        std::unordered_map<std::string,Ref<Engine::GameObject>> gamObjects_;
+        std::unordered_map<std::string,Ref<Feather2D::GameObject>> gamObjects_;
 
         Camera2D camera_{{0, 0}, {0, 0}, 0.0f, 1.0f};
-        Ref<Engine::Actor> player_;
+        Ref<Feather2D::Actor> player_;
 
         void registerTypeCount(std::string_view type_name);
         void unregisterTypeCount(std::string_view type_name);

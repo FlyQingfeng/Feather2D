@@ -1,4 +1,4 @@
-#include "Engine.h"
+#include "Feather2D.h"
 
 #include <chrono>
 #include <cmath>
@@ -27,7 +27,7 @@ bool near(double a, double b, double eps = 1e-6) {
 }
 
 // Test object that does not touch raylib drawing.
-class AutoObject : public Engine::GameObject {
+class AutoObject : public Feather2D::GameObject {
 public:
     static constexpr std::string_view getStaticTypeName() { return "AutoObject"; }
     std::string_view getTypeName() const override { return "AutoObject"; }
@@ -57,10 +57,10 @@ public:
     bool selfDestroy = false;
 };
 
-class FactoryObject : public Engine::GameObject {
+class FactoryObject : public Feather2D::GameObject {
     DECLARE_GAMEOBJECT_CLASS_AS(FactoryObject, "FactoryObject")
 public:
-    using Engine::GameObject::GameObject;
+    using Feather2D::GameObject::GameObject;
 
     bool init() override {
         inited = true;
@@ -76,7 +76,7 @@ struct ComponentCounters {
     int destroys = 0;
 };
 
-class CounterComponent : public Engine::Component {
+class CounterComponent : public Feather2D::Component {
 public:
     explicit CounterComponent(bool failInit = false, bool selfRemove = false,
                               ComponentCounters *counters = nullptr)
@@ -111,7 +111,7 @@ private:
     ComponentCounters *counters_ = nullptr;
 };
 
-class ComponentHost : public Engine::GameObject {
+class ComponentHost : public Feather2D::GameObject {
 public:
     ComponentHost() = default;
 };
@@ -135,7 +135,7 @@ void testGameObjectScale() {
 }
 
 void testSceneBaseObjects() {
-    Engine::SceneBase scene;
+    Feather2D::SceneBase scene;
     auto a = scene.createGameObject<AutoObject>("a");
     EXPECT(a != nullptr);
     EXPECT(scene.createGameObject<AutoObject>("a") == nullptr);
@@ -189,7 +189,7 @@ struct SceneEvent {
     std::string tag;
 };
 
-class TestScene : public Engine::SceneBase {
+class TestScene : public Feather2D::SceneBase {
 public:
     TestScene(std::string sceneName, std::vector<std::string> &eventLog)
         : name(std::move(sceneName)), log(eventLog) {}
@@ -223,7 +223,7 @@ public:
 
 void testSceneManager() {
     std::vector<std::string> log;
-    Engine::SceneManager manager;
+    Feather2D::SceneManager manager;
     auto a = std::make_shared<TestScene>("A", log);
     auto b = std::make_shared<TestScene>("B", log);
     auto c = std::make_shared<TestScene>("C", log);
@@ -295,7 +295,7 @@ void testSceneManager() {
 }
 
 void testFixedTimestep() {
-    Engine::FixedTimestep timestep(0.01, 4);
+    Feather2D::FixedTimestep timestep(0.01, 4);
     int steps = 0;
     double stepped = 0.0;
     auto step = [&](double dt) {
@@ -328,7 +328,7 @@ void testFixedTimestep() {
 }
 
 void testTimer() {
-    Engine::Timer timer(0.5, false);
+    Feather2D::Timer timer(0.5, false);
     EXPECT(!timer.isRunning());
     EXPECT(!timer.update(1.0));
     timer.start(0.5, false);
@@ -364,7 +364,7 @@ void testEventBus() {
         int value;
     };
 
-    Engine::EventBus bus;
+    Feather2D::EventBus bus;
     std::vector<int> seen;
     auto h1 = bus.Subscribe<Evt>([&](const Evt &e) { seen.push_back(e.value); });
     auto h2 = bus.Subscribe<Evt>([&](const Evt &e) {
@@ -393,14 +393,14 @@ void testEventBus() {
 }
 
 void testInputManager() {
-    Engine::InputManager input;
-    EXPECT(Engine::InputManager::KeyFromName("space") == KEY_SPACE);
-    EXPECT(Engine::InputManager::KeyFromName("W") == KEY_W);
-    EXPECT(Engine::InputManager::KeyFromName("left") == KEY_LEFT);
-    EXPECT(Engine::InputManager::KeyFromName("f3") == KEY_F3);
-    EXPECT(Engine::InputManager::KeyFromName("9") == KEY_NINE);
-    EXPECT(Engine::InputManager::KeyFromName("unknown") == 0);
-    EXPECT(Engine::InputManager::MouseButtonFromName("mouse_left") == MOUSE_BUTTON_LEFT);
+    Feather2D::InputManager input;
+    EXPECT(Feather2D::InputManager::KeyFromName("space") == KEY_SPACE);
+    EXPECT(Feather2D::InputManager::KeyFromName("W") == KEY_W);
+    EXPECT(Feather2D::InputManager::KeyFromName("left") == KEY_LEFT);
+    EXPECT(Feather2D::InputManager::KeyFromName("f3") == KEY_F3);
+    EXPECT(Feather2D::InputManager::KeyFromName("9") == KEY_NINE);
+    EXPECT(Feather2D::InputManager::KeyFromName("unknown") == 0);
+    EXPECT(Feather2D::InputManager::MouseButtonFromName("mouse_left") == MOUSE_BUTTON_LEFT);
 
     std::set<int> keysDown;
     std::set<int> mouseDown;
@@ -454,9 +454,9 @@ void testInputManager() {
 
     // JSON bindings file.
     const auto path = (std::filesystem::temp_directory_path() / "engine_input_bindings_test.json").string();
-    EXPECT(Engine::FileUtils::WriteAllText(
+    EXPECT(Feather2D::FileUtils::WriteAllText(
         path, R"({"actions":{"move_left":["a","left"],"fire":["space","mouse_left"]}})"));
-    Engine::InputManager jsonInput;
+    Feather2D::InputManager jsonInput;
     EXPECT(jsonInput.LoadBindingsJSON(path));
     EXPECT(jsonInput.HasAction("move_left"));
     EXPECT(jsonInput.HasAction("fire"));
@@ -487,7 +487,7 @@ void testComponents() {
     EXPECT(host.getComponent<CounterComponent>() == counter);
     EXPECT(host.getComponents<CounterComponent>().size() == 1);
     EXPECT(host.hasComponent<CounterComponent>());
-    EXPECT(!host.hasComponent<Engine::Animator>());
+    EXPECT(!host.hasComponent<Feather2D::Animator>());
 
     host.update(0.5f);
     EXPECT(counter->updates == 1 && near(counter->total, 0.5f));
@@ -535,7 +535,7 @@ void testComponents() {
 }
 
 void testAnimation() {
-    Engine::AnimationClip clip("walk", true, 0.1f);
+    Feather2D::AnimationClip clip("walk", true, 0.1f);
     clip.addFrame({0, 0, 16, 16}, 0.1f);
     clip.addFrame({16, 0, 16, 16}, 0.2f);
     clip.addFrame({32, 0, 16, 16}, 0.1f);
@@ -550,13 +550,13 @@ void testAnimation() {
     EXPECT(clip.getFrameIndexAt(0.4) == 0);
     EXPECT(clip.getFrameIndexAt(0.41) == 0);
 
-    Engine::AnimationClip oneShot("hit", false, 0.1f);
+    Feather2D::AnimationClip oneShot("hit", false, 0.1f);
     oneShot.addFrame({0, 0, 8, 8}, 0.2f);
     oneShot.addFrame({8, 0, 8, 8}, 0.2f);
     EXPECT(oneShot.getFrameIndexAt(0.0) == 0);
     EXPECT(oneShot.getFrameIndexAt(0.3) == 1);
     EXPECT(oneShot.getFrameIndexAt(10.0) == 1);
-    Engine::AnimationClip empty;
+    Feather2D::AnimationClip empty;
     EXPECT(empty.empty() && empty.getFrameIndexAt(1.0) == -1);
 
     const auto path = (std::filesystem::temp_directory_path() / "engine_anim_test.json").string();
@@ -578,16 +578,16 @@ void testAnimation() {
         }
       }
     })";
-    EXPECT(Engine::FileUtils::WriteAllText(path, json));
-    std::unordered_map<std::string, Engine::AnimationClip> clips;
-    EXPECT(Engine::LoadAnimationClipsJSON(path, clips));
+    EXPECT(Feather2D::FileUtils::WriteAllText(path, json));
+    std::unordered_map<std::string, Feather2D::AnimationClip> clips;
+    EXPECT(Feather2D::LoadAnimationClipsJSON(path, clips));
     EXPECT(clips.size() == 2);
     EXPECT(clips["idle"].getFrameCount() == 2);
     EXPECT(near(clips["idle"].getDuration(), 0.75));
     EXPECT(clips["idle"].isLooping());
     EXPECT(!clips["attack"].isLooping());
 
-    Engine::Animator animator;
+    Feather2D::Animator animator;
     EXPECT(animator.loadClipsFromJSON(path));
     EXPECT(animator.getClipCount() == 2);
     EXPECT(animator.hasClip("idle") && animator.hasClip("attack"));
@@ -620,7 +620,7 @@ void testAnimation() {
     EXPECT(near(animator.getCurrentTime(), 0.2));
 
     // One-shot clip finishes and stops at the last frame.
-    Engine::Animator attackAnimator;
+    Feather2D::Animator attackAnimator;
     attackAnimator.addClip(clips["attack"]);
     EXPECT(attackAnimator.play("attack", true));
     attackAnimator.update(0.05f);
@@ -642,7 +642,7 @@ void testAnimation() {
 
     // Animator works as a component driven by GameObject auto-update.
     ComponentHost host;
-    auto *hostAnimator = host.addComponent<Engine::Animator>();
+    auto *hostAnimator = host.addComponent<Feather2D::Animator>();
     EXPECT(hostAnimator != nullptr && hostAnimator->loadClipsFromJSON(path));
     EXPECT(hostAnimator->play("idle"));
     host.update(0.3f);
@@ -653,7 +653,7 @@ void testAnimation() {
 }
 
 void testPhysicsWorld2D() {
-    Engine::PhysicsWorld2D world({0.0f, 1000.0f});
+    Feather2D::PhysicsWorld2D world({0.0f, 1000.0f});
     world.addBody({0, 100, 100, 10}, true);
     const int bodyId = world.addBody({10, 0, 10, 10});
     EXPECT(bodyId > 0);
@@ -712,7 +712,7 @@ void testPhysicsWorld2D() {
 
     // Layer/mask filtering: body mask excludes wall layer.
     world.clear();
-    world.addBody({30, 50, 10, 10}, true, 2, Engine::kPhysicsLayerAll);
+    world.addBody({30, 50, 10, 10}, true, 2, Feather2D::kPhysicsLayerAll);
     const int ghostId = world.addBody({10, 50, 10, 10}, false, 1, 1);
     auto *ghost = world.getBody(ghostId);
     ghost->gravityScale = 0.0f;
@@ -723,7 +723,7 @@ void testPhysicsWorld2D() {
 
     // Triggers do not block movement but appear in overlap queries.
     world.clear();
-    const int triggerId = world.addBody({0, 0, 50, 50}, true, 4, Engine::kPhysicsLayerAll);
+    const int triggerId = world.addBody({0, 0, 50, 50}, true, 4, Feather2D::kPhysicsLayerAll);
     world.getBody(triggerId)->trigger = true;
     const int passerId = world.addBody({-10, 10, 20, 10});
     auto *passer = world.getBody(passerId);
@@ -740,14 +740,14 @@ void testPhysicsWorld2D() {
     world.clear();
     const int boxId = world.addBody({100, 0, 20, 20}, true, 1);
     world.addBody({150, 0, 20, 20}, true, 1);
-    Engine::RaycastHit2D hit;
+    Feather2D::RaycastHit2D hit;
     EXPECT(world.raycast({0, 10}, {1, 0}, 200.0f, hit));
     EXPECT(hit.hit && hit.bodyId == boxId);
     EXPECT(near(hit.distance, 100.0, 0.001));
     EXPECT(near(hit.point.x, 100.0, 0.001) && near(hit.point.y, 10.0, 0.001));
     EXPECT(near(hit.normal.x, -1.0) && near(hit.normal.y, 0.0));
     EXPECT(!world.raycast({0, 10}, {0, 1}, 5.0f, hit));
-    Engine::RaycastHit2D masked;
+    Feather2D::RaycastHit2D masked;
     EXPECT(!world.raycast({0, 10}, {1, 0}, 200.0f, 2, masked));
     const int nearId = world.addBody({50, 0, 10, 20}, true, 1);
     EXPECT(world.raycast({0, 10}, {1, 0}, 200.0f, hit));
@@ -759,13 +759,13 @@ void testPhysicsWorld2D() {
 }
 
 void testUI() {
-    Engine::UICanvas canvas;
-    auto button = canvas.addElement<Engine::UIButton>();
+    Feather2D::UICanvas canvas;
+    auto button = canvas.addElement<Feather2D::UIButton>();
     button->bounds = {10, 10, 100, 30};
     int clicks = 0;
     button->onClick = [&]() { ++clicks; };
 
-    Engine::UIInput press;
+    Feather2D::UIInput press;
     press.mousePosition = {20, 20};
     press.mouseDown = true;
     press.mousePressed = true;
@@ -774,7 +774,7 @@ void testUI() {
     EXPECT(button->isPressed());
     EXPECT(clicks == 0);
 
-    Engine::UIInput release;
+    Feather2D::UIInput release;
     release.mousePosition = {20, 20};
     release.mouseDown = false;
     release.mouseReleased = true;
@@ -783,13 +783,13 @@ void testUI() {
     EXPECT(button->isHovered());
     EXPECT(!button->isPressed());
 
-    Engine::UIInput outsidePress;
+    Feather2D::UIInput outsidePress;
     outsidePress.mousePosition = {0, 0};
     outsidePress.mouseDown = true;
     outsidePress.mousePressed = true;
     canvas.update(outsidePress);
     EXPECT(!button->isHovered());
-    Engine::UIInput outsideRelease;
+    Feather2D::UIInput outsideRelease;
     outsideRelease.mousePosition = {0, 0};
     outsideRelease.mouseReleased = true;
     canvas.update(outsideRelease);
@@ -811,40 +811,40 @@ void testUI() {
     button->enabled = true;
 
     // Topmost overlapping button receives the click; lower one is blocked.
-    auto lower = canvas.addElement<Engine::UIButton>();
+    auto lower = canvas.addElement<Feather2D::UIButton>();
     lower->bounds = {200, 10, 100, 30};
     int lowerClicks = 0;
     lower->onClick = [&]() { ++lowerClicks; };
-    auto upper = canvas.addElement<Engine::UIButton>();
+    auto upper = canvas.addElement<Feather2D::UIButton>();
     upper->bounds = {200, 10, 100, 30};
     int upperClicks = 0;
     upper->onClick = [&]() { ++upperClicks; };
-    Engine::UIInput overlapPress;
+    Feather2D::UIInput overlapPress;
     overlapPress.mousePosition = {220, 20};
     overlapPress.mouseDown = true;
     overlapPress.mousePressed = true;
     canvas.update(overlapPress);
     EXPECT(upper->isPressed());
     EXPECT(!lower->isHovered() && !lower->isPressed());
-    Engine::UIInput overlapRelease;
+    Feather2D::UIInput overlapRelease;
     overlapRelease.mousePosition = {220, 20};
     overlapRelease.mouseReleased = true;
     canvas.update(overlapRelease);
     EXPECT(upperClicks == 1 && lowerClicks == 0);
 
     // A panel on top blocks a covered button.
-    auto covered = canvas.addElement<Engine::UIButton>();
+    auto covered = canvas.addElement<Feather2D::UIButton>();
     covered->bounds = {300, 10, 100, 30};
     int coveredClicks = 0;
     covered->onClick = [&]() { ++coveredClicks; };
-    auto panel = canvas.addElement<Engine::UIPanel>();
+    auto panel = canvas.addElement<Feather2D::UIPanel>();
     panel->bounds = {300, 10, 100, 30};
-    Engine::UIInput coveredPress;
+    Feather2D::UIInput coveredPress;
     coveredPress.mousePosition = {320, 20};
     coveredPress.mouseDown = true;
     coveredPress.mousePressed = true;
     canvas.update(coveredPress);
-    Engine::UIInput coveredRelease;
+    Feather2D::UIInput coveredRelease;
     coveredRelease.mousePosition = {320, 20};
     coveredRelease.mouseReleased = true;
     canvas.update(coveredRelease);
@@ -852,7 +852,7 @@ void testUI() {
     EXPECT(panel->blocksPointer());
 
     // Labels never block pointer input.
-    auto label = canvas.addElement<Engine::UILabel>();
+    auto label = canvas.addElement<Feather2D::UILabel>();
     label->bounds = {400, 10, 100, 30};
     label->text = "hello";
     EXPECT(!label->blocksPointer());
@@ -865,20 +865,20 @@ void testUI() {
     EXPECT(canvas.getElementCount() == 0);
 
     // UIInput from InputManager.
-    Engine::InputManager input;
+    Feather2D::InputManager input;
     bool mouseDown = false;
     input.SetKeyStateProvider([](int) { return false; });
     input.SetMouseButtonProvider([&](int b) { return b == MOUSE_BUTTON_LEFT && mouseDown; });
     input.Update();
-    auto ui = Engine::UIInput::FromInputManager(input);
+    auto ui = Feather2D::UIInput::FromInputManager(input);
     EXPECT(!ui.mouseDown && !ui.mousePressed && !ui.mouseReleased);
     mouseDown = true;
     input.Update();
-    ui = Engine::UIInput::FromInputManager(input);
+    ui = Feather2D::UIInput::FromInputManager(input);
     EXPECT(ui.mouseDown && ui.mousePressed && !ui.mouseReleased);
     mouseDown = false;
     input.Update();
-    ui = Engine::UIInput::FromInputManager(input);
+    ui = Feather2D::UIInput::FromInputManager(input);
     EXPECT(!ui.mouseDown && !ui.mousePressed && ui.mouseReleased);
 }
 
@@ -902,9 +902,9 @@ void testTileMap() {
         ]}
       ]
     })";
-    EXPECT(Engine::FileUtils::WriteAllText(path, json));
+    EXPECT(Feather2D::FileUtils::WriteAllText(path, json));
 
-    Engine::TileMap map;
+    Feather2D::TileMap map;
     EXPECT(map.loadFromJSONFile(path));
     EXPECT(map.getWidth() == 4 && map.getHeight() == 3);
     EXPECT(near(map.getTileWidth(), 32.0) && near(map.getTileHeight(), 32.0));
@@ -962,7 +962,7 @@ void testTileMap() {
     EXPECT(map.isSolidAt(3, 2));
 
     // Invalid maps are rejected without corrupting the loaded map.
-    EXPECT(Engine::FileUtils::WriteAllText(path, R"({"width":2,"height":2,"tileWidth":16,
+    EXPECT(Feather2D::FileUtils::WriteAllText(path, R"({"width":2,"height":2,"tileWidth":16,
         "tileHeight":16,"layers":[{"name":"bad","data":[1,2,3]}]})"));
     EXPECT(!map.loadFromJSONFile(path));
     EXPECT(map.getWidth() == 4);
@@ -973,11 +973,11 @@ void testTileMap() {
 }
 
 void testParticles() {
-    Engine::ParticleSystem particles(4);
+    Feather2D::ParticleSystem particles(4);
     EXPECT(particles.getCapacity() == 4);
     EXPECT(particles.getActiveCount() == 0);
 
-    Engine::ParticleConfig config;
+    Feather2D::ParticleConfig config;
     config.lifetimeMin = config.lifetimeMax = 1.0f;
     config.speedMin = config.speedMax = 100.0f;
     config.angleMin = config.angleMax = 0.0f;
@@ -991,7 +991,7 @@ void testParticles() {
     particles.emit({5.0f, 6.0f}, config);
     EXPECT(particles.getActiveCount() == 2);
     const auto &list = particles.getParticles();
-    const Engine::Particle *first = nullptr;
+    const Feather2D::Particle *first = nullptr;
     for (const auto &p : list) {
         if (p.active) {
             first = &p;
@@ -1047,10 +1047,10 @@ void testParticles() {
     EXPECT(!particles.getParticles()[0].active);
 
     // Deterministic random stream with the same seed.
-    Engine::ParticleSystem a(8), b(8);
+    Feather2D::ParticleSystem a(8), b(8);
     a.setSeed(12345);
     b.setSeed(12345);
-    Engine::ParticleConfig randomConfig;
+    Feather2D::ParticleConfig randomConfig;
     randomConfig.lifetimeMin = 0.5f;
     randomConfig.lifetimeMax = 1.5f;
     randomConfig.speedMin = 10.0f;
@@ -1075,7 +1075,7 @@ void testObjectPool() {
         int resets = 0;
     };
     int created = 0;
-    Engine::ObjectPool<PoolItem> pool(
+    Feather2D::ObjectPool<PoolItem> pool(
         [&]() {
             ++created;
             auto item = std::make_unique<PoolItem>();
@@ -1131,10 +1131,10 @@ void testPrefab() {
         {"type": "FactoryObject", "x": 200, "y": 60, "scale": 1.5}
       ]
     })";
-    EXPECT(Engine::FileUtils::WriteAllText(scenePath, json));
+    EXPECT(Feather2D::FileUtils::WriteAllText(scenePath, json));
 
-    Engine::SceneBase scene;
-    EXPECT(Engine::LoadSceneJSON(scene, scenePath) == 2);
+    Feather2D::SceneBase scene;
+    EXPECT(Feather2D::LoadSceneJSON(scene, scenePath) == 2);
     EXPECT(scene.getGameObjectNum() == 2);
     EXPECT(scene.getGameObjectNum("FactoryObject") == 2);
     auto hero = scene.findGameObject("hero");
@@ -1156,27 +1156,27 @@ void testPrefab() {
     // Single-object spawn and error handling.
     std::unique_ptr<cJSON, decltype(&cJSON_Delete)> missingType(
         cJSON_Parse(R"({"x": 1})"), cJSON_Delete);
-    EXPECT(Engine::SpawnGameObjectFromJSON(scene, missingType.get()) == nullptr);
+    EXPECT(Feather2D::SpawnGameObjectFromJSON(scene, missingType.get()) == nullptr);
     std::unique_ptr<cJSON, decltype(&cJSON_Delete)> duplicate(
         cJSON_Parse(R"({"type": "FactoryObject", "name": "hero"})"), cJSON_Delete);
-    EXPECT(Engine::SpawnGameObjectFromJSON(scene, duplicate.get()) == nullptr);
+    EXPECT(Feather2D::SpawnGameObjectFromJSON(scene, duplicate.get()) == nullptr);
     std::unique_ptr<cJSON, decltype(&cJSON_Delete)> invalidRoot(
         cJSON_Parse("42"), cJSON_Delete);
-    EXPECT(Engine::LoadObjectsFromJSON(scene, invalidRoot.get()) == -1);
-    EXPECT(Engine::LoadSceneJSON(scene, scenePath + ".missing") == -1);
+    EXPECT(Feather2D::LoadObjectsFromJSON(scene, invalidRoot.get()) == -1);
+    EXPECT(Feather2D::LoadSceneJSON(scene, scenePath + ".missing") == -1);
 
-    Engine::SceneBase spawnScene;
+    Feather2D::SceneBase spawnScene;
     std::unique_ptr<cJSON, decltype(&cJSON_Delete)> single(
         cJSON_Parse(R"({"type": "FactoryObject", "x": 7, "y": 8})"), cJSON_Delete);
     std::string spawnedName;
-    auto spawned = Engine::SpawnGameObjectFromJSON(spawnScene, single.get(), &spawnedName);
+    auto spawned = Feather2D::SpawnGameObjectFromJSON(spawnScene, single.get(), &spawnedName);
     EXPECT(spawned != nullptr && spawnedName == "FactoryObject1");
     EXPECT(near(spawned->getPosition().x, 7.0) && near(spawned->getPosition().y, 8.0));
 
     // Round-trip serialization preserves base GameObject properties.
-    EXPECT(Engine::SaveSceneJSON(scene, savePath));
-    Engine::SceneBase reloaded;
-    EXPECT(Engine::LoadSceneJSON(reloaded, savePath) == 2);
+    EXPECT(Feather2D::SaveSceneJSON(scene, savePath));
+    Feather2D::SceneBase reloaded;
+    EXPECT(Feather2D::LoadSceneJSON(reloaded, savePath) == 2);
     auto hero2 = reloaded.findGameObject("hero");
     EXPECT(hero2 != nullptr);
     EXPECT(near(hero2->getPosition().x, 100.0) && near(hero2->getPosition().y, 50.0));
@@ -1187,14 +1187,14 @@ void testPrefab() {
     EXPECT(hero2->getColor().r == 10 && hero2->getColor().a == 128);
 
     std::unique_ptr<cJSON, decltype(&cJSON_Delete)> serialized(
-        Engine::SerializeGameObjectToJSON(*hero2), cJSON_Delete);
+        Feather2D::SerializeGameObjectToJSON(*hero2), cJSON_Delete);
     const cJSON *type = cJSON_GetObjectItem(serialized.get(), "type");
     const cJSON *name = cJSON_GetObjectItem(serialized.get(), "name");
     EXPECT(cJSON_IsString(type) && std::string(type->valuestring) == "FactoryObject");
     EXPECT(cJSON_IsString(name) && std::string(name->valuestring) == "hero");
 
     // Prefab can attach an Animator from a clip file or inline clips.
-    EXPECT(Engine::FileUtils::WriteAllText(
+    EXPECT(Feather2D::FileUtils::WriteAllText(
         animPath,
         R"({"animations":{"idle":{"loop":true,"frameDuration":0.1,"frames":[
            {"x":0,"y":0,"width":16,"height":16},
@@ -1210,11 +1210,11 @@ void testPrefab() {
               {"x":0,"y":0,"width":8,"height":8},
               {"x":8,"y":0,"width":8,"height":8}]}}}}
         ]})";
-    EXPECT(Engine::FileUtils::WriteAllText(animScenePath, animSceneJson));
-    Engine::SceneBase animScene;
-    EXPECT(Engine::LoadSceneJSON(animScene, animScenePath) == 2);
+    EXPECT(Feather2D::FileUtils::WriteAllText(animScenePath, animSceneJson));
+    Feather2D::SceneBase animScene;
+    EXPECT(Feather2D::LoadSceneJSON(animScene, animScenePath) == 2);
     auto animated = animScene.findGameObject("animated");
-    auto *animator = animated ? animated->getComponent<Engine::Animator>() : nullptr;
+    auto *animator = animated ? animated->getComponent<Feather2D::Animator>() : nullptr;
     EXPECT(animator != nullptr);
     EXPECT(animator->isPlaying());
     EXPECT(animator->getCurrentClipName() == "idle");
@@ -1224,7 +1224,7 @@ void testPrefab() {
     EXPECT(near(animator->getCurrentFrameRect().x, 16.0));
 
     auto inlineObj = animScene.findGameObject("inline");
-    auto *inlineAnimator = inlineObj ? inlineObj->getComponent<Engine::Animator>() : nullptr;
+    auto *inlineAnimator = inlineObj ? inlineObj->getComponent<Feather2D::Animator>() : nullptr;
     EXPECT(inlineAnimator != nullptr);
     EXPECT(inlineAnimator->isPlaying());
     EXPECT(inlineAnimator->hasClip("blink"));
@@ -1247,14 +1247,14 @@ void testPrefab() {
         {"type":"DoesNotExist","properties":{}}
       ]}
     ]})";
-    EXPECT(Engine::FileUtils::WriteAllText(compScenePath, compJson));
-    Engine::SceneBase compScene;
-    EXPECT(Engine::LoadSceneJSON(compScene, compScenePath) == 2);
+    EXPECT(Feather2D::FileUtils::WriteAllText(compScenePath, compJson));
+    Feather2D::SceneBase compScene;
+    EXPECT(Feather2D::LoadSceneJSON(compScene, compScenePath) == 2);
     auto withComponents = compScene.findGameObject("withComponents");
     EXPECT(withComponents != nullptr);
     EXPECT(withComponents->getComponentCount() == 2);
-    auto *compAnimator = withComponents->getComponent<Engine::Animator>();
-    auto *spriteRenderer = withComponents->getComponent<Engine::SpriteRenderer>();
+    auto *compAnimator = withComponents->getComponent<Feather2D::Animator>();
+    auto *spriteRenderer = withComponents->getComponent<Feather2D::SpriteRenderer>();
     EXPECT(compAnimator != nullptr && spriteRenderer != nullptr);
     EXPECT(compAnimator->isPlaying() && compAnimator->getCurrentClipName() == "walk");
     EXPECT(near(compAnimator->getSpeed(), 2.0));
@@ -1274,13 +1274,13 @@ void testPrefab() {
     EXPECT(unknownComp != nullptr && unknownComp->getComponentCount() == 0);
 
     // Serializable scene round trip including component properties.
-    EXPECT(Engine::SaveSceneJSON(compScene, compSavePath));
-    Engine::SceneBase compReloaded;
-    EXPECT(Engine::LoadSceneJSON(compReloaded, compSavePath) == 2);
+    EXPECT(Feather2D::SaveSceneJSON(compScene, compSavePath));
+    Feather2D::SceneBase compReloaded;
+    EXPECT(Feather2D::LoadSceneJSON(compReloaded, compSavePath) == 2);
     auto reloadedObj = compReloaded.findGameObject("withComponents");
     EXPECT(reloadedObj != nullptr && reloadedObj->getComponentCount() == 2);
-    auto *reloadedAnimator = reloadedObj->getComponent<Engine::Animator>();
-    auto *reloadedSprite = reloadedObj->getComponent<Engine::SpriteRenderer>();
+    auto *reloadedAnimator = reloadedObj->getComponent<Feather2D::Animator>();
+    auto *reloadedSprite = reloadedObj->getComponent<Feather2D::SpriteRenderer>();
     EXPECT(reloadedAnimator != nullptr && reloadedSprite != nullptr);
     EXPECT(reloadedAnimator->isPlaying() &&
            reloadedAnimator->getCurrentClipName() == "walk");
@@ -1298,12 +1298,12 @@ void testPrefab() {
 
     // Paused animation state survives serialization as well.
     compAnimator->pause();
-    EXPECT(Engine::SaveSceneJSON(compScene, compSavePath));
-    Engine::SceneBase pausedReload;
-    EXPECT(Engine::LoadSceneJSON(pausedReload, compSavePath) == 2);
+    EXPECT(Feather2D::SaveSceneJSON(compScene, compSavePath));
+    Feather2D::SceneBase pausedReload;
+    EXPECT(Feather2D::LoadSceneJSON(pausedReload, compSavePath) == 2);
     auto pausedObj = pausedReload.findGameObject("withComponents");
     auto *pausedAnimator =
-        pausedObj ? pausedObj->getComponent<Engine::Animator>() : nullptr;
+        pausedObj ? pausedObj->getComponent<Feather2D::Animator>() : nullptr;
     EXPECT(pausedAnimator != nullptr);
     EXPECT(!pausedAnimator->isPlaying());
     EXPECT(pausedAnimator->getCurrentClipName() == "walk");
@@ -1325,12 +1325,12 @@ void testFileWatcher() {
     std::filesystem::remove(std::filesystem::u8path(path), ec);
     std::filesystem::remove(std::filesystem::u8path(missingPath), ec);
 
-    EXPECT(Engine::FileUtils::WriteAllText(path, "v1"));
+    EXPECT(Feather2D::FileUtils::WriteAllText(path, "v1"));
     std::vector<std::string> callbacks;
-    Engine::FileWatcher watcher([&](const std::string &changed) {
+    Feather2D::FileWatcher watcher([&](const std::string &changed) {
         callbacks.push_back(changed);
     });
-    const std::string normalized = Engine::FileWatcher::NormalizePath(path);
+    const std::string normalized = Feather2D::FileWatcher::NormalizePath(path);
     watcher.watch(path);
     watcher.watch(path); // duplicate watch ignored
     EXPECT(watcher.isWatching(path));
@@ -1353,15 +1353,15 @@ void testFileWatcher() {
     changed = watcher.poll();
     EXPECT(changed.size() == 1 && changed[0] == normalized);
     EXPECT(callbacks.size() == 2);
-    EXPECT(Engine::FileUtils::WriteAllText(path, "v2"));
+    EXPECT(Feather2D::FileUtils::WriteAllText(path, "v2"));
     changed = watcher.poll();
     EXPECT(changed.size() == 1 && callbacks.size() == 3);
 
     // Watching a file that does not exist yet reports when it appears.
-    Engine::FileWatcher missingWatcher;
+    Feather2D::FileWatcher missingWatcher;
     missingWatcher.watch(missingPath);
     EXPECT(missingWatcher.poll().empty());
-    EXPECT(Engine::FileUtils::WriteAllText(missingPath, "x"));
+    EXPECT(Feather2D::FileUtils::WriteAllText(missingPath, "x"));
     changed = missingWatcher.poll();
     EXPECT(changed.size() == 1);
 
@@ -1378,7 +1378,7 @@ void testFileWatcher() {
 }
 
 void testStateMachine() {
-    Engine::StateMachine<std::string> machine;
+    Feather2D::StateMachine<std::string> machine;
     std::vector<std::string> log;
     bool switchDuringUpdate = false;
 
@@ -1461,7 +1461,7 @@ void testSpriteRenderer() {
     host.setScale(2.0f, 2.0f);
     host.setRotation(0.25f);
 
-    auto *sprite = host.addComponent<Engine::SpriteRenderer>();
+    auto *sprite = host.addComponent<Feather2D::SpriteRenderer>();
     EXPECT(sprite != nullptr);
     auto texture = std::make_shared<Texture2D>(Texture2D{1, 64, 32, 1, 7});
     sprite->setTexture(texture);
@@ -1490,8 +1490,8 @@ void testSpriteRenderer() {
     sprite->clearSourceRect();
 
     // Animator drives the source frame when no manual source rect is set.
-    auto *animator = host.addComponent<Engine::Animator>();
-    Engine::AnimationClip clip("walk", true, 0.1f);
+    auto *animator = host.addComponent<Feather2D::Animator>();
+    Feather2D::AnimationClip clip("walk", true, 0.1f);
     clip.addFrame({0, 0, 16, 16}, 0.1f);
     clip.addFrame({16, 0, 16, 16}, 0.1f);
     animator->addClip(clip);
@@ -1518,33 +1518,33 @@ void testSpriteRenderer() {
 
 void testCameraUtils() {
     Camera2D simple{{0, 0}, {100, 50}, 0.0f, 2.0f};
-    const Vector2 center = Engine::CameraWorldToScreen({100, 50}, simple, 800, 600);
+    const Vector2 center = Feather2D::CameraWorldToScreen({100, 50}, simple, 800, 600);
     EXPECT(near(center.x, 400.0) && near(center.y, 300.0));
-    const Vector2 topLeft = Engine::CameraScreenToWorld({0, 0}, simple, 800, 600);
+    const Vector2 topLeft = Feather2D::CameraScreenToWorld({0, 0}, simple, 800, 600);
     EXPECT(near(topLeft.x, -100.0) && near(topLeft.y, -100.0));
-    const Rectangle view = Engine::CameraViewRect(simple, 800, 600);
+    const Rectangle view = Feather2D::CameraViewRect(simple, 800, 600);
     EXPECT(near(view.x, -100.0) && near(view.y, -100.0));
     EXPECT(near(view.width, 400.0) && near(view.height, 300.0));
 
     // Offset shifts the world point at screen center.
     Camera2D offsetCamera{{10, -20}, {100, 50}, 0.0f, 2.0f};
     const Vector2 centerWorld =
-        Engine::CameraScreenToWorld({400, 300}, offsetCamera, 800, 600);
+        Feather2D::CameraScreenToWorld({400, 300}, offsetCamera, 800, 600);
     EXPECT(near(centerWorld.x, 95.0) && near(centerWorld.y, 60.0));
 
     // Rotation + zoom round trip.
     Camera2D rotated{{10, -20}, {100, 50}, 30.0f, 2.0f};
     const Vector2 point{150, 80};
-    const Vector2 screen = Engine::CameraWorldToScreen(point, rotated, 800, 600);
-    const Vector2 back = Engine::CameraScreenToWorld(screen, rotated, 800, 600);
+    const Vector2 screen = Feather2D::CameraWorldToScreen(point, rotated, 800, 600);
+    const Vector2 back = Feather2D::CameraScreenToWorld(screen, rotated, 800, 600);
     EXPECT(near(back.x, point.x, 1e-3) && near(back.y, point.y, 1e-3));
-    const Rectangle rotatedView = Engine::CameraViewRect(rotated, 800, 600);
+    const Rectangle rotatedView = Feather2D::CameraViewRect(rotated, 800, 600);
     EXPECT(rotatedView.width > 0.0f && rotatedView.height > 0.0f);
 }
 
 void testCamera2DFollow() {
     Camera2D camera{{0, 0}, {0, 0}, 0.0f, 1.0f};
-    Engine::Camera2DFollow follow(camera);
+    Feather2D::Camera2DFollow follow(camera);
     follow.setViewportSize(800, 600);
     EXPECT(follow.getViewportWidth() == 800 && follow.getViewportHeight() == 600);
     EXPECT(near(follow.getCamera().zoom, 1.0));
@@ -1610,7 +1610,7 @@ void testCamera2DFollow() {
 }
 
 void testSceneEditor() {
-    Engine::SceneBase scene;
+    Feather2D::SceneBase scene;
     auto a = scene.createGameObjectByType("FactoryObject", "a");
     auto b = scene.createGameObjectByType("FactoryObject", "b");
     EXPECT(a != nullptr && b != nullptr);
@@ -1619,7 +1619,7 @@ void testSceneEditor() {
     b->setPosition({100, 100});
     b->setSize({32, 32});
 
-    Engine::SceneEditor editor(&scene);
+    Feather2D::SceneEditor editor(&scene);
     editor.setViewportSize(800, 600);
     editor.setCamera({{0, 0}, {0, 0}, 0.0f, 1.0f});
     editor.setGridSize(10.0f);
@@ -1629,7 +1629,7 @@ void testSceneEditor() {
     EXPECT(near(editor.getGridSize(), 10.0));
     EXPECT(editor.isSnapEnabled());
 
-    Engine::EditorInput press;
+    Feather2D::EditorInput press;
     press.mouseScreen = {420, 330}; // world (20, 30), inside a
     press.leftDown = true;
     press.leftPressed = true;
@@ -1640,7 +1640,7 @@ void testSceneEditor() {
     EXPECT(near(editor.getMouseWorld().x, 20.0) && near(editor.getMouseWorld().y, 30.0));
     EXPECT(near(a->getPosition().x, 10.0) && near(a->getPosition().y, 20.0));
 
-    Engine::EditorInput drag;
+    Feather2D::EditorInput drag;
     drag.mouseScreen = {447, 358}; // world (47, 58)
     drag.leftDown = true;
     editor.update(drag);
@@ -1649,21 +1649,21 @@ void testSceneEditor() {
     EXPECT(near(a->getPosition().x, 40.0) && near(a->getPosition().y, 50.0));
     EXPECT(near(editor.getMouseWorld().x, 47.0) && near(editor.getMouseWorld().y, 58.0));
 
-    Engine::EditorInput release;
+    Feather2D::EditorInput release;
     release.mouseScreen = drag.mouseScreen;
     release.leftReleased = true;
     editor.update(release);
     EXPECT(!editor.isDragging());
     EXPECT(editor.getSelectedName() == "a");
 
-    Engine::EditorInput hoverMove;
+    Feather2D::EditorInput hoverMove;
     hoverMove.mouseScreen = {500, 400};
     hoverMove.leftDown = true;
     editor.update(hoverMove);
     EXPECT(near(a->getPosition().x, 40.0) && near(a->getPosition().y, 50.0));
 
     // Clicking empty space clears the selection.
-    Engine::EditorInput emptyPress;
+    Feather2D::EditorInput emptyPress;
     emptyPress.mouseScreen = {400, 300}; // world (0, 0)
     emptyPress.leftDown = true;
     emptyPress.leftPressed = true;
@@ -1673,7 +1673,7 @@ void testSceneEditor() {
     EXPECT(!editor.isDragging());
 
     // Drag b with snapping disabled.
-    Engine::EditorInput pressB;
+    Feather2D::EditorInput pressB;
     pressB.mouseScreen = {510, 410}; // world (110, 110)
     pressB.leftDown = true;
     pressB.leftPressed = true;
@@ -1681,12 +1681,12 @@ void testSceneEditor() {
     EXPECT(editor.getSelectedName() == "b");
     editor.setSnapEnabled(false);
     EXPECT(!editor.isSnapEnabled());
-    Engine::EditorInput dragB;
+    Feather2D::EditorInput dragB;
     dragB.mouseScreen = {523, 417}; // world (123, 117)
     dragB.leftDown = true;
     editor.update(dragB);
     EXPECT(near(b->getPosition().x, 113.0) && near(b->getPosition().y, 107.0));
-    Engine::EditorInput releaseB;
+    Feather2D::EditorInput releaseB;
     releaseB.mouseScreen = dragB.mouseScreen;
     releaseB.leftReleased = true;
     editor.update(releaseB);
@@ -1704,7 +1704,7 @@ void testSceneEditor() {
     EXPECT(editor.setSelectedPosition({96, 104}));
     EXPECT(near(a->getPosition().x, 96.0) && near(a->getPosition().y, 104.0));
 
-    Engine::EditorInput deselect;
+    Feather2D::EditorInput deselect;
     deselect.deselectPressed = true;
     editor.update(deselect);
     EXPECT(editor.getSelectedName().empty());
@@ -1715,7 +1715,7 @@ void testSceneEditor() {
     // Delete selected via input.
     editor.selectGameObject("b");
     EXPECT(editor.getSelectedName() == "b");
-    Engine::EditorInput del;
+    Feather2D::EditorInput del;
     del.deletePressed = true;
     editor.update(del);
     EXPECT(editor.getSelectedObject() == nullptr);
@@ -1728,7 +1728,7 @@ void testSceneEditor() {
 
     // Switching scene clears selection.
     editor.selectGameObject("a");
-    Engine::SceneBase other;
+    Feather2D::SceneBase other;
     editor.setScene(&other);
     EXPECT(editor.getScene() == &other);
     EXPECT(editor.getSelectedName().empty());
@@ -1736,33 +1736,33 @@ void testSceneEditor() {
 }
 
 void testTween() {
-    EXPECT(near(Engine::ApplyEasing(Engine::Easing::Linear, 0.5f), 0.5));
-    EXPECT(near(Engine::ApplyEasing(Engine::Easing::EaseInQuad, 0.5f), 0.25));
-    EXPECT(near(Engine::ApplyEasing(Engine::Easing::EaseOutQuad, 0.5f), 0.75));
-    EXPECT(near(Engine::ApplyEasing(Engine::Easing::EaseInOutQuad, 0.25f), 0.125));
-    EXPECT(near(Engine::ApplyEasing(Engine::Easing::EaseInCubic, 0.5f), 0.125));
-    EXPECT(near(Engine::ApplyEasing(Engine::Easing::EaseOutCubic, 0.5f), 0.875));
-    EXPECT(near(Engine::ApplyEasing(Engine::Easing::EaseInOutCubic, 0.5f), 0.5));
-    EXPECT(near(Engine::ApplyEasing(Engine::Easing::EaseInSine, 0.5f), 1.0 - std::cos(3.14159265f * 0.25f)));
-    EXPECT(near(Engine::ApplyEasing(Engine::Easing::EaseOutSine, 0.5f), std::sin(3.14159265f * 0.25f)));
-    EXPECT(near(Engine::ApplyEasing(Engine::Easing::EaseInOutSine, 0.5f), 0.5));
-    EXPECT(near(Engine::ApplyEasing(Engine::Easing::EaseOutBack, 0.0f), 0.0));
-    EXPECT(near(Engine::ApplyEasing(Engine::Easing::EaseOutBack, 1.0f), 1.0, 1e-4));
-    EXPECT(Engine::ApplyEasing(Engine::Easing::EaseOutBack, 0.7f) > 1.0f);
-    EXPECT(near(Engine::ApplyEasing(Engine::Easing::Linear, -1.0f), 0.0));
-    EXPECT(near(Engine::ApplyEasing(Engine::Easing::Linear, 2.0f), 1.0));
+    EXPECT(near(Feather2D::ApplyEasing(Feather2D::Easing::Linear, 0.5f), 0.5));
+    EXPECT(near(Feather2D::ApplyEasing(Feather2D::Easing::EaseInQuad, 0.5f), 0.25));
+    EXPECT(near(Feather2D::ApplyEasing(Feather2D::Easing::EaseOutQuad, 0.5f), 0.75));
+    EXPECT(near(Feather2D::ApplyEasing(Feather2D::Easing::EaseInOutQuad, 0.25f), 0.125));
+    EXPECT(near(Feather2D::ApplyEasing(Feather2D::Easing::EaseInCubic, 0.5f), 0.125));
+    EXPECT(near(Feather2D::ApplyEasing(Feather2D::Easing::EaseOutCubic, 0.5f), 0.875));
+    EXPECT(near(Feather2D::ApplyEasing(Feather2D::Easing::EaseInOutCubic, 0.5f), 0.5));
+    EXPECT(near(Feather2D::ApplyEasing(Feather2D::Easing::EaseInSine, 0.5f), 1.0 - std::cos(3.14159265f * 0.25f)));
+    EXPECT(near(Feather2D::ApplyEasing(Feather2D::Easing::EaseOutSine, 0.5f), std::sin(3.14159265f * 0.25f)));
+    EXPECT(near(Feather2D::ApplyEasing(Feather2D::Easing::EaseInOutSine, 0.5f), 0.5));
+    EXPECT(near(Feather2D::ApplyEasing(Feather2D::Easing::EaseOutBack, 0.0f), 0.0));
+    EXPECT(near(Feather2D::ApplyEasing(Feather2D::Easing::EaseOutBack, 1.0f), 1.0, 1e-4));
+    EXPECT(Feather2D::ApplyEasing(Feather2D::Easing::EaseOutBack, 0.7f) > 1.0f);
+    EXPECT(near(Feather2D::ApplyEasing(Feather2D::Easing::Linear, -1.0f), 0.0));
+    EXPECT(near(Feather2D::ApplyEasing(Feather2D::Easing::Linear, 2.0f), 1.0));
 
-    EXPECT(near(Engine::LerpValue(0.0f, 10.0f, 0.25f), 2.5));
-    const Vector2 v = Engine::LerpValue(Vector2{0, 0}, Vector2{10, 20}, 0.5f);
+    EXPECT(near(Feather2D::LerpValue(0.0f, 10.0f, 0.25f), 2.5));
+    const Vector2 v = Feather2D::LerpValue(Vector2{0, 0}, Vector2{10, 20}, 0.5f);
     EXPECT(near(v.x, 5.0) && near(v.y, 10.0));
     const Color color =
-        Engine::LerpValue(Color{255, 0, 0, 255}, Color{0, 0, 255, 0}, 0.5f);
+        Feather2D::LerpValue(Color{255, 0, 0, 255}, Color{0, 0, 255, 0}, 0.5f);
     EXPECT(color.r == 128 && color.g == 0 && color.b == 128 && color.a == 128);
 
     float last = -1.0f;
     int updates = 0;
     int completed = 0;
-    Engine::Tween<float> tween(0.0f, 10.0f, 1.0f,
+    Feather2D::Tween<float> tween(0.0f, 10.0f, 1.0f,
                                [&](const float &value) {
                                    last = value;
                                    ++updates;
@@ -1776,7 +1776,7 @@ void testTween() {
     tween.update(0.5f);
     EXPECT(updates == 2 && completed == 1);
 
-    Engine::Tween<float> pausedTween(0.0f, 10.0f, 1.0f);
+    Feather2D::Tween<float> pausedTween(0.0f, 10.0f, 1.0f);
     pausedTween.update(0.5f);
     EXPECT(near(pausedTween.getValue(), 5.0));
     pausedTween.pause();
@@ -1792,7 +1792,7 @@ void testTween() {
 
     float delayedValue = 0.0f;
     int delayedUpdates = 0;
-    Engine::Tween<float> delayed(0.0f, 100.0f, 1.0f,
+    Feather2D::Tween<float> delayed(0.0f, 100.0f, 1.0f,
                                  [&](const float &value) {
                                      delayedValue = value;
                                      ++delayedUpdates;
@@ -1805,13 +1805,13 @@ void testTween() {
 
     float loopValue = 0.0f;
     int loopUpdates = 0;
-    Engine::Tween<float> loopTween(
+    Feather2D::Tween<float> loopTween(
         0.0f, 100.0f, 1.0f,
         [&](const float &value) {
             loopValue = value;
             ++loopUpdates;
         },
-        Engine::Easing::Linear, true, true);
+        Feather2D::Easing::Linear, true, true);
     loopTween.update(0.75f);
     EXPECT(near(loopValue, 75.0) && !loopTween.isFinished());
     loopTween.update(0.5f); // elapsed 1.25, yoyo cycle -> 75
@@ -1825,20 +1825,20 @@ void testTween() {
     EXPECT(loopUpdates == beforeStop);
 
     float easedValue = 0.0f;
-    Engine::Tween<float> easedTween(0.0f, 100.0f, 1.0f,
+    Feather2D::Tween<float> easedTween(0.0f, 100.0f, 1.0f,
                                     [&](const float &value) { easedValue = value; },
-                                    Engine::Easing::EaseOutQuad);
+                                    Feather2D::Easing::EaseOutQuad);
     easedTween.update(0.5f);
     EXPECT(near(easedValue, 75.0));
 
     Vector2 vectorValue{0, 0};
-    Engine::Tween<Vector2> vectorTween(
+    Feather2D::Tween<Vector2> vectorTween(
         Vector2{0, 0}, Vector2{100, 50}, 1.0f,
         [&](const Vector2 &value) { vectorValue = value; });
     vectorTween.update(0.5f);
     EXPECT(near(vectorValue.x, 50.0) && near(vectorValue.y, 25.0));
 
-    Engine::TweenManager manager;
+    Feather2D::TweenManager manager;
     float managedFloat = -1.0f;
     float managedVectorX = -1.0f;
     const int id1 = manager.to<float>(0.0f, 10.0f, 1.0f,
@@ -1860,14 +1860,14 @@ void testTween() {
     EXPECT(!manager.cancel(id2));
 
     int completeCount = 0;
-    auto completeTween = std::make_shared<Engine::Tween<float>>(0.0f, 1.0f, 0.1f);
+    auto completeTween = std::make_shared<Feather2D::Tween<float>>(0.0f, 1.0f, 0.1f);
     completeTween->setOnComplete([&]() { ++completeCount; });
     const int id3 = manager.add(completeTween);
     manager.update(0.2f);
     EXPECT(completeCount == 1 && !manager.hasTween(id3));
 
     int addedDuringCallback = 0;
-    auto addingTween = std::make_shared<Engine::Tween<float>>(0.0f, 1.0f, 0.1f);
+    auto addingTween = std::make_shared<Feather2D::Tween<float>>(0.0f, 1.0f, 0.1f);
     addingTween->setOnComplete([&]() {
         addedDuringCallback =
             manager.to<float>(0.0f, 1.0f, 1.0f, [](const float &) {});
@@ -1882,7 +1882,7 @@ void testTween() {
 }
 
 void testUIExtensions() {
-    Engine::UIImage image;
+    Feather2D::UIImage image;
     image.bounds = {0, 0, 100, 50};
     image.texture = std::make_shared<Texture2D>(Texture2D{1, 64, 32, 1, 7});
     auto source = image.getCurrentSourceRect();
@@ -1901,8 +1901,8 @@ void testUIExtensions() {
            near(source.height, 12.0));
 
     // Generic drag support on UI elements via canvas.
-    Engine::UICanvas canvas;
-    auto draggable = canvas.addElement<Engine::UIImage>();
+    Feather2D::UICanvas canvas;
+    auto draggable = canvas.addElement<Feather2D::UIImage>();
     draggable->bounds = {10, 10, 50, 50};
     draggable->draggable = true;
     std::vector<std::string> dragLog;
@@ -1914,7 +1914,7 @@ void testUIExtensions() {
     };
     draggable->onDragEnd = [&](Vector2) { dragLog.push_back("end"); };
 
-    Engine::UIInput press;
+    Feather2D::UIInput press;
     press.mousePosition = {20, 20};
     press.mouseDown = true;
     press.mousePressed = true;
@@ -1925,7 +1925,7 @@ void testUIExtensions() {
            near(draggable->getDragOffset().y, 10.0));
     EXPECT(dragLog.size() == 1 && dragLog[0] == "start");
 
-    Engine::UIInput move;
+    Feather2D::UIInput move;
     move.mousePosition = {35, 50};
     move.mouseDown = true;
     canvas.update(move);
@@ -1933,7 +1933,7 @@ void testUIExtensions() {
     EXPECT(near(draggable->bounds.x, 25.0) && near(draggable->bounds.y, 40.0));
     EXPECT(near(lastDelta.x, 15.0) && near(lastDelta.y, 30.0));
 
-    Engine::UIInput release;
+    Feather2D::UIInput release;
     release.mousePosition = {35, 50};
     release.mouseReleased = true;
     canvas.update(release);
@@ -1941,7 +1941,7 @@ void testUIExtensions() {
     EXPECT(dragLog.back() == "end");
 
     // Scroll view: clamping, wheel and drag scrolling.
-    Engine::UIScrollView scroll;
+    Feather2D::UIScrollView scroll;
     scroll.bounds = {0, 0, 200, 100};
     scroll.setContentSize({200, 300});
     scroll.scrollSpeed = 50.0f;
@@ -1955,30 +1955,30 @@ void testUIExtensions() {
     EXPECT(near(scroll.scrollOffset.x, 0.0) && near(scroll.scrollOffset.y, 150.0));
     scroll.setScrollOffset({0, 0});
 
-    Engine::UIInput wheel;
+    Feather2D::UIInput wheel;
     wheel.mousePosition = {50, 50};
     wheel.mouseWheel = -2.0f; // negative wheel scrolls content down
     scroll.update(wheel);
     EXPECT(near(scroll.scrollOffset.y, 100.0));
-    Engine::UIInput blockedWheel = wheel;
+    Feather2D::UIInput blockedWheel = wheel;
     blockedWheel.pointerBlocked = true;
     scroll.update(blockedWheel);
     EXPECT(near(scroll.scrollOffset.y, 100.0));
     scroll.setScrollOffset({0, 0});
 
-    Engine::UIInput scrollPress;
+    Feather2D::UIInput scrollPress;
     scrollPress.mousePosition = {50, 50};
     scrollPress.mouseDown = true;
     scrollPress.mousePressed = true;
     scroll.update(scrollPress);
     EXPECT(scroll.isScrolling());
     EXPECT(near(scroll.scrollOffset.y, 0.0));
-    Engine::UIInput scrollDrag;
+    Feather2D::UIInput scrollDrag;
     scrollDrag.mousePosition = {50, 30};
     scrollDrag.mouseDown = true;
     scroll.update(scrollDrag);
     EXPECT(near(scroll.scrollOffset.y, 20.0));
-    Engine::UIInput scrollRelease;
+    Feather2D::UIInput scrollRelease;
     scrollRelease.mousePosition = {50, 30};
     scrollRelease.mouseReleased = true;
     scroll.update(scrollRelease);
@@ -1989,56 +1989,56 @@ void testUIExtensions() {
     EXPECT(!scroll.isScrolling());
 
     // Layouts.
-    const auto row = Engine::UILayout::Row({0, 0, 300, 100}, 3, 15.0f);
+    const auto row = Feather2D::UILayout::Row({0, 0, 300, 100}, 3, 15.0f);
     EXPECT(row.size() == 3);
     EXPECT(near(row[0].x, 0.0) && near(row[0].width, 90.0) &&
            near(row[0].height, 100.0));
     EXPECT(near(row[1].x, 105.0) && near(row[2].x, 210.0));
-    EXPECT(Engine::UILayout::Row({0, 0, 100, 100}, 0).empty());
+    EXPECT(Feather2D::UILayout::Row({0, 0, 100, 100}, 0).empty());
 
-    const auto column = Engine::UILayout::Column({10, 20, 100, 300}, 3, 15.0f);
+    const auto column = Feather2D::UILayout::Column({10, 20, 100, 300}, 3, 15.0f);
     EXPECT(column.size() == 3);
     EXPECT(near(column[0].x, 10.0) && near(column[0].y, 20.0) &&
            near(column[0].height, 90.0) && near(column[0].width, 100.0));
     EXPECT(near(column[1].y, 125.0) && near(column[2].y, 230.0));
-    EXPECT(Engine::UILayout::Column({0, 0, 100, 100}, -1).empty());
+    EXPECT(Feather2D::UILayout::Column({0, 0, 100, 100}, -1).empty());
 
-    const auto grid = Engine::UILayout::Grid({0, 0, 300, 220}, 3, 5, {10.0f, 20.0f});
+    const auto grid = Feather2D::UILayout::Grid({0, 0, 300, 220}, 3, 5, {10.0f, 20.0f});
     EXPECT(grid.size() == 5);
     EXPECT(near(grid[0].x, 0.0) && near(grid[0].y, 0.0));
     EXPECT(near(grid[0].width, 280.0 / 3.0, 1e-3) && near(grid[0].height, 100.0));
     EXPECT(near(grid[3].x, 0.0) && near(grid[3].y, 120.0));
     EXPECT(near(grid[4].x, 10.0 + 280.0 / 3.0, 1e-3) && near(grid[4].y, 120.0));
-    EXPECT(Engine::UILayout::Grid({0, 0, 100, 100}, 0, 4).empty());
+    EXPECT(Feather2D::UILayout::Grid({0, 0, 100, 100}, 0, 4).empty());
 
-    const auto hand = Engine::UILayout::CenteredRow(200.0f, 100.0f, 40.0f, 60.0f, 4, 10.0f);
+    const auto hand = Feather2D::UILayout::CenteredRow(200.0f, 100.0f, 40.0f, 60.0f, 4, 10.0f);
     EXPECT(hand.size() == 4);
     EXPECT(near(hand[0].x, 105.0) && near(hand[0].y, 100.0));
     EXPECT(near(hand[1].x, 155.0) && near(hand[3].x, 255.0));
     EXPECT(near(hand[0].width, 40.0) && near(hand[0].height, 60.0));
 
-    const Rectangle centered = Engine::UILayout::CenterIn({0, 0, 400, 200}, 100, 50);
+    const Rectangle centered = Feather2D::UILayout::CenterIn({0, 0, 400, 200}, 100, 50);
     EXPECT(near(centered.x, 150.0) && near(centered.y, 75.0));
 
     // Virtual resolution fit.
-    const auto fit = Engine::ComputeUIFit({400, 200}, {1200, 600});
+    const auto fit = Feather2D::ComputeUIFit({400, 200}, {1200, 600});
     EXPECT(near(fit.scale, 3.0) && near(fit.offset.x, 0.0) && near(fit.offset.y, 0.0));
-    const Vector2 screen = Engine::UIToScreen({100, 50}, fit);
+    const Vector2 screen = Feather2D::UIToScreen({100, 50}, fit);
     EXPECT(near(screen.x, 300.0) && near(screen.y, 150.0));
-    const Vector2 ui = Engine::ScreenToUI(screen, fit);
+    const Vector2 ui = Feather2D::ScreenToUI(screen, fit);
     EXPECT(near(ui.x, 100.0) && near(ui.y, 50.0));
-    const auto fit2 = Engine::ComputeUIFit({400, 200}, {800, 600});
+    const auto fit2 = Feather2D::ComputeUIFit({400, 200}, {800, 600});
     EXPECT(near(fit2.scale, 2.0) && near(fit2.offset.x, 0.0) && near(fit2.offset.y, 100.0));
-    const Vector2 letterboxed = Engine::UIToScreen({0, 0}, fit2);
+    const Vector2 letterboxed = Feather2D::UIToScreen({0, 0}, fit2);
     EXPECT(near(letterboxed.x, 0.0) && near(letterboxed.y, 100.0));
-    const Vector2 centerUI = Engine::ScreenToUI({400, 300}, fit2);
+    const Vector2 centerUI = Feather2D::ScreenToUI({400, 300}, fit2);
     EXPECT(near(centerUI.x, 200.0) && near(centerUI.y, 100.0));
-    const auto invalid = Engine::ComputeUIFit({0, 0}, {800, 600});
+    const auto invalid = Feather2D::ComputeUIFit({0, 0}, {800, 600});
     EXPECT(near(invalid.scale, 1.0));
 }
 
 void testResourceCache() {
-    Engine::ResourceCache<int> cache;
+    Feather2D::ResourceCache<int> cache;
     int created = 0;
     int destroyed = 0;
     auto factory = [&](const std::string &key) {
@@ -2081,8 +2081,8 @@ void testResourceCache() {
     cache.ResetStats();
     EXPECT(cache.HitCount() == 0 && cache.MissCount() == 0);
 
-    EXPECT(Engine::ResourceManager::NormalizePath("assets\\data/../x.png") == "assets/x.png");
-    EXPECT(Engine::ResourceManager::NormalizePath("assets/resources/a.png") == "assets/resources/a.png");
+    EXPECT(Feather2D::ResourceManager::NormalizePath("assets\\data/../x.png") == "assets/x.png");
+    EXPECT(Feather2D::ResourceManager::NormalizePath("assets/resources/a.png") == "assets/resources/a.png");
 }
 
 } // namespace

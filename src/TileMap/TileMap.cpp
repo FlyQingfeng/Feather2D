@@ -6,7 +6,7 @@
 #include "Graphics/Renderer.h"
 #include "Utils/FileUtils.h"
 
-namespace Engine {
+namespace Feather2D {
 
 namespace {
 float numberField(const cJSON *object, const char *key, float fallback) {
@@ -305,4 +305,4 @@ void TileMap::render(const Texture2D &tileset, Color tint) const {
            tint);
 }
 
-} // namespace Engine
+} // namespace Feather2D

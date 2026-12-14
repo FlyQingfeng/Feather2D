@@ -5,7 +5,7 @@
 #include "Actor/GameObject.h"
 #include "Graphics/Renderer.h"
 
-namespace Engine {
+namespace Feather2D {
 
 namespace {
 bool pointInRect(Vector2 point, const Rectangle &rect) {
@@ -137,4 +137,4 @@ void SceneEditor::render() const {
     Renderer::DrawRectangleLinesEx(selected->getBounds(), 2.0f, YELLOW);
 }
 
-} // namespace Engine
+} // namespace Feather2D

@@ -11,7 +11,7 @@
 #include <type_traits>
 #include "Logger.h"
 
-namespace Engine {
+namespace Feather2D {
     // ============ 通用工厂模板（按参数签名区分） ============
     template<typename BaseClass, typename... Args>
     class ClassFactory {
@@ -26,8 +26,8 @@ namespace Engine {
         // 注册类
         void Register(const std::string& name, CreatorFunc creator) {
             creators_[name] = std::move(creator);
-#ifdef ENGINE_DEBUG
-            ENGINE_LOG_DEBUG("注册类型：%s (参数：%zu)", name.c_str(), sizeof...(Args));
+#ifdef FEATHER2D_DEBUG
+            FEATHER2D_LOG_DEBUG("注册类型：%s (参数：%zu)", name.c_str(), sizeof...(Args));
 #endif
         }
 
@@ -37,8 +37,8 @@ namespace Engine {
             if (it != creators_.end()) {
                 return it->second(std::forward<Args>(args)...);
             }
-#ifdef ENGINE_DEBUG
-            ENGINE_LOG_ERROR("未注册类型：%s", name.c_str());
+#ifdef FEATHER2D_DEBUG
+            FEATHER2D_LOG_ERROR("未注册类型：%s", name.c_str());
 #endif
             return nullptr;
         }

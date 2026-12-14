@@ -2,8 +2,8 @@
 // Frame-based 2D animation clip with per-frame durations and JSON loading.
 //
 
-#ifndef ENGINE_ANIMATIONCLIP_H
-#define ENGINE_ANIMATIONCLIP_H
+#ifndef FEATHER2D_ANIMATIONCLIP_H
+#define FEATHER2D_ANIMATIONCLIP_H
 
 #include <cstddef>
 #include <string>
@@ -13,7 +13,7 @@
 #include "raylib.h"
 #include "cJSON.h"
 
-namespace Engine {
+namespace Feather2D {
 
     struct AnimationFrame {
         Rectangle source{0, 0, 0, 0};
@@ -69,6 +69,6 @@ namespace Engine {
     bool LoadAnimationClipsJSON(const std::string &path,
                                 std::unordered_map<std::string, AnimationClip> &out);
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_ANIMATIONCLIP_H
+#endif // FEATHER2D_ANIMATIONCLIP_H

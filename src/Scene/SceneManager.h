@@ -2,8 +2,8 @@
 // Scene stack manager with deferred (update-safe) scene transitions.
 //
 
-#ifndef ENGINE_SCENEMANAGER_H
-#define ENGINE_SCENEMANAGER_H
+#ifndef FEATHER2D_SCENEMANAGER_H
+#define FEATHER2D_SCENEMANAGER_H
 
 #include <cstddef>
 #include <deque>
@@ -13,7 +13,7 @@
 #include "DefType.h"
 #include "Scene/SceneBase.h"
 
-namespace Engine {
+namespace Feather2D {
 
     class SceneManager {
     public:
@@ -73,6 +73,6 @@ namespace Engine {
         std::deque<PendingOp> pending_;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_SCENEMANAGER_H
+#endif // FEATHER2D_SCENEMANAGER_H

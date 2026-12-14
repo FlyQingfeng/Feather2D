@@ -8,11 +8,11 @@
 
 #include "Actor/GameObject.h"
 
-namespace Engine {
+namespace Feather2D {
     class Util {
     public:
         template<class T>
-        static std::shared_ptr<T> GameObjectCast(Engine::GameObjectPtr gameObject) {
+        static std::shared_ptr<T> GameObjectCast(Feather2D::GameObjectPtr gameObject) {
             static_assert(T::getStaticTypeName() != "GameObject", "T 不能是 GameObject ");
             if (!gameObject) {
                 return nullptr;

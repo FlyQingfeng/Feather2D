@@ -5,7 +5,7 @@
 #include "Graphics/Renderer.h"
 #include "Resource/ResourceManager.h"
 
-namespace Engine {
+namespace Feather2D {
 
 bool SpriteRenderer::setTexture(const std::string &path) {
     auto texture = ResourceManager::Instance().LoadTexture(path);
@@ -140,4 +140,4 @@ void SpriteRenderer::render() {
                              owner_->getRotation(), tint_);
 }
 
-} // namespace Engine
+} // namespace Feather2D

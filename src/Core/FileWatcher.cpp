@@ -1,6 +1,6 @@
 #include "FileWatcher.h"
 
-namespace Engine {
+namespace Feather2D {
 
 std::string FileWatcher::NormalizePath(const std::string &path) {
     return std::filesystem::u8path(path).lexically_normal().generic_string();
@@ -66,4 +66,4 @@ std::vector<std::string> FileWatcher::poll() {
     return changed;
 }
 
-} // namespace Engine
+} // namespace Feather2D

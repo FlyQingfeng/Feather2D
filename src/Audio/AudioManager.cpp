@@ -3,7 +3,7 @@
 #include <chrono>
 #include <cstdio>
 
-namespace Engine {
+namespace Feather2D {
 AudioManager &AudioManager::Instance() {
     static AudioManager instance;
     return instance;
@@ -63,7 +63,7 @@ void AudioManager::run() {
         }
 
         // 解码、播放以及音频驱动调用不能占用命令队列锁。
-#ifdef ENGINE_DEBUG
+#ifdef FEATHER2D_DEBUG
         auto start = std::chrono::steady_clock::now();
 #endif
         if (ready) {
@@ -72,7 +72,7 @@ void AudioManager::run() {
             if (currentMusic.stream.buffer && IsMusicStreamPlaying(currentMusic))
                 UpdateMusicStream(currentMusic);
         }
-#ifdef ENGINE_DEBUG
+#ifdef FEATHER2D_DEBUG
         auto elapsed = std::chrono::steady_clock::now() - start;
         if (elapsed > 50ms)
             std::fprintf(stderr, "音频线程耗时 %.1f ms（含 %zu 条命令）\n",
@@ -163,4 +163,4 @@ void AudioManager::UpdateAllVolumes() {
             SetSoundVolume(entry.second, sfx);
     });
 }
-} // namespace Engine
+} // namespace Feather2D

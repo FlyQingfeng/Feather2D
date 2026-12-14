@@ -2,8 +2,8 @@
 // Created by Administrator on 2026/2/19.
 //
 
-#ifndef SUPERMARIO_ENGINE_H
-#define SUPERMARIO_ENGINE_H
+#ifndef FEATHER2D_H
+#define FEATHER2D_H
 
 // ============ 第三方基础库 ============
 #include "raylib.h"
@@ -48,18 +48,18 @@
 #include "Scene/Prefab.h"
 
 // ============ 引擎版本 ============
-#define ENGINE_VERSION "2.1.0"
+#define FEATHER2D_VERSION "2.1.0"
 
 
 // ============ 引擎初始化 ============
-namespace Engine {
+namespace Feather2D {
     struct WindowInfo {
         int width;
         int height;
         std::string title;
     };
     struct EngineInfo {
-        std::string version=ENGINE_VERSION;
+        std::string version=FEATHER2D_VERSION;
         WindowInfo window;
     };
 
@@ -124,77 +124,77 @@ namespace Engine {
 
 // ============ 便捷导入 ============
 // 音频
-using Engine::AudioManager;
+using Feather2D::AudioManager;
 
 // 图形
-using Engine::Renderer;
+using Feather2D::Renderer;
 
 // 工具
-using Engine::FileUtils;
+using Feather2D::FileUtils;
 
 // 场景
-using Engine::SceneBase;
-using Engine::SceneManager;
+using Feather2D::SceneBase;
+using Feather2D::SceneManager;
 
 // 核心
-using Engine::FixedTimestep;
-using Engine::Timer;
-using Engine::FileWatcher;
-using Engine::Easing;
-using Engine::ApplyEasing;
-using Engine::Tween;
-using Engine::TweenManager;
-using Engine::EventBus;
-using Engine::InputManager;
-using Engine::ResourceManager;
+using Feather2D::FixedTimestep;
+using Feather2D::Timer;
+using Feather2D::FileWatcher;
+using Feather2D::Easing;
+using Feather2D::ApplyEasing;
+using Feather2D::Tween;
+using Feather2D::TweenManager;
+using Feather2D::EventBus;
+using Feather2D::InputManager;
+using Feather2D::ResourceManager;
 
 template <typename StateId, typename Hash = std::hash<StateId>>
-using StateMachine = Engine::StateMachine<StateId, Hash>;
+using StateMachine = Feather2D::StateMachine<StateId, Hash>;
 
 // 组件 / 动画 / 物理
-using Engine::Component;
-using Engine::AnimationClip;
-using Engine::AnimationFrame;
-using Engine::Animator;
-using Engine::SpriteRenderer;
-using Engine::PhysicsWorld2D;
-using Engine::CameraWorldToScreen;
-using Engine::CameraScreenToWorld;
-using Engine::CameraViewRect;
-using Engine::Camera2DFollow;
-using Engine::SceneEditor;
-using Engine::EditorInput;
-using Engine::PhysicsBody;
-using Engine::RaycastHit2D;
+using Feather2D::Component;
+using Feather2D::AnimationClip;
+using Feather2D::AnimationFrame;
+using Feather2D::Animator;
+using Feather2D::SpriteRenderer;
+using Feather2D::PhysicsWorld2D;
+using Feather2D::CameraWorldToScreen;
+using Feather2D::CameraScreenToWorld;
+using Feather2D::CameraViewRect;
+using Feather2D::Camera2DFollow;
+using Feather2D::SceneEditor;
+using Feather2D::EditorInput;
+using Feather2D::PhysicsBody;
+using Feather2D::RaycastHit2D;
 
 // UI / 地图 / 粒子 / 对象池 / 预制体
-using Engine::UIInput;
-using Engine::UIElement;
-using Engine::UIPanel;
-using Engine::UIImage;
-using Engine::UILabel;
-using Engine::UIButton;
-using Engine::UIScrollView;
-using Engine::UICanvas;
-using Engine::UILayout;
-using Engine::UIFitTransform;
-using Engine::ComputeUIFit;
-using Engine::ScreenToUI;
-using Engine::UIToScreen;
-using Engine::TileMap;
-using Engine::TileLayer;
-using Engine::ParticleSystem;
-using Engine::ParticleConfig;
-using Engine::Particle;
-using Engine::SpawnGameObjectFromJSON;
-using Engine::LoadObjectsFromJSON;
-using Engine::LoadSceneJSON;
-using Engine::SerializeGameObjectToJSON;
-using Engine::SerializeSceneToJSON;
-using Engine::SaveSceneJSON;
+using Feather2D::UIInput;
+using Feather2D::UIElement;
+using Feather2D::UIPanel;
+using Feather2D::UIImage;
+using Feather2D::UILabel;
+using Feather2D::UIButton;
+using Feather2D::UIScrollView;
+using Feather2D::UICanvas;
+using Feather2D::UILayout;
+using Feather2D::UIFitTransform;
+using Feather2D::ComputeUIFit;
+using Feather2D::ScreenToUI;
+using Feather2D::UIToScreen;
+using Feather2D::TileMap;
+using Feather2D::TileLayer;
+using Feather2D::ParticleSystem;
+using Feather2D::ParticleConfig;
+using Feather2D::Particle;
+using Feather2D::SpawnGameObjectFromJSON;
+using Feather2D::LoadObjectsFromJSON;
+using Feather2D::LoadSceneJSON;
+using Feather2D::SerializeGameObjectToJSON;
+using Feather2D::SerializeSceneToJSON;
+using Feather2D::SaveSceneJSON;
 
 template <typename T>
-using ObjectPool = Engine::ObjectPool<T>;
+using ObjectPool = Feather2D::ObjectPool<T>;
 
 
-#endif //SUPERMARIO_ENGINE_H
+#endif //FEATHER2D_H

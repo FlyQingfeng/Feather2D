@@ -2,15 +2,15 @@
 // Data-driven GameObject spawning and scene (de)serialization using JSON.
 //
 
-#ifndef ENGINE_PREFAB_H
-#define ENGINE_PREFAB_H
+#ifndef FEATHER2D_PREFAB_H
+#define FEATHER2D_PREFAB_H
 
 #include <string>
 
 #include "DefType.h"
 #include "cJSON.h"
 
-namespace Engine {
+namespace Feather2D {
 
     class GameObject;
     class SceneBase;
@@ -38,6 +38,6 @@ namespace Engine {
     cJSON *SerializeSceneToJSON(const SceneBase &scene);
     bool SaveSceneJSON(const SceneBase &scene, const std::string &path);
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_PREFAB_H
+#endif // FEATHER2D_PREFAB_H

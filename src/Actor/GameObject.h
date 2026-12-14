@@ -1,5 +1,5 @@
-#ifndef ENGINE_GAMEOBJECT_H
-#define ENGINE_GAMEOBJECT_H
+#ifndef FEATHER2D_GAMEOBJECT_H
+#define FEATHER2D_GAMEOBJECT_H
 
 #include <string>
 #include <memory>
@@ -11,7 +11,7 @@
 #include "Actor/Registery/GameObjctTypeRegistry.h"
 #include "Component/Component.h"
 
-namespace Engine {
+namespace Feather2D {
     class SceneBase;
 
     class GameObject {
@@ -171,14 +171,14 @@ namespace Engine {
         static constexpr std::string_view getStaticTypeName() { return #ClassName; } \
         std::string_view getTypeName() const override { return #ClassName; } \
         unsigned int getTypeId() const { \
-            return ::Engine::game_object::getGameObjectRegisteredTypeId<ClassName>(); \
+            return ::Feather2D::game_object::getGameObjectRegisteredTypeId<ClassName>(); \
         } \
        private: \
            struct AutoRegistrar_ { \
                AutoRegistrar_() { \
-                   ::Engine::ClassFactory<::Engine::GameObject>::Instance().Register( \
+                   ::Feather2D::ClassFactory<::Feather2D::GameObject>::Instance().Register( \
                         #ClassName, \
-                        []() -> std::shared_ptr<::Engine::GameObject> { \
+                        []() -> std::shared_ptr<::Feather2D::GameObject> { \
                             return std::make_shared<ClassName>(); \
                         } \
                     ); \
@@ -191,14 +191,14 @@ namespace Engine {
         static constexpr std::string_view getStaticTypeName() { return TypeName; } \
         std::string_view getTypeName() const override { return TypeName; } \
         unsigned int getTypeId() const { \
-        return ::Engine::game_object::getGameObjectRegisteredTypeId<ClassName>(); \
+        return ::Feather2D::game_object::getGameObjectRegisteredTypeId<ClassName>(); \
         } \
     private: \
         struct AutoRegistrar_ { \
             AutoRegistrar_() { \
-                ::Engine::ClassFactory<::Engine::GameObject>::Instance().Register( \
+                ::Feather2D::ClassFactory<::Feather2D::GameObject>::Instance().Register( \
                 TypeName, \
-                []() -> std::shared_ptr<::Engine::GameObject> { \
+                []() -> std::shared_ptr<::Feather2D::GameObject> { \
                     return std::make_shared<ClassName>(); \
                 } \
             ); \
@@ -208,6 +208,6 @@ namespace Engine {
 
 
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_GAMEOBJECT_H
+#endif // FEATHER2D_GAMEOBJECT_H

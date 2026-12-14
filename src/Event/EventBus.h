@@ -2,8 +2,8 @@
 // Type-safe publish/subscribe event bus.
 //
 
-#ifndef ENGINE_EVENTBUS_H
-#define ENGINE_EVENTBUS_H
+#ifndef FEATHER2D_EVENTBUS_H
+#define FEATHER2D_EVENTBUS_H
 
 #include <cstddef>
 #include <cstdint>
@@ -13,7 +13,7 @@
 #include <utility>
 #include <vector>
 
-namespace Engine {
+namespace Feather2D {
 
     class EventBus {
     public:
@@ -116,6 +116,6 @@ namespace Engine {
         HandlerId nextId_ = 1;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_EVENTBUS_H
+#endif // FEATHER2D_EVENTBUS_H

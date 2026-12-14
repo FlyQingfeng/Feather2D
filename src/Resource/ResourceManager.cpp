@@ -4,7 +4,7 @@
 
 #include "Logger.h"
 
-namespace Engine {
+namespace Feather2D {
 
 ResourceManager &ResourceManager::Instance() {
     static ResourceManager instance;
@@ -47,7 +47,7 @@ std::shared_ptr<Texture2D> ResourceManager::LoadTexture(const std::string &path)
     return textures_.Get(key, [](const std::string &file) -> std::shared_ptr<Texture2D> {
         Texture2D texture = ::LoadTexture(file.c_str());
         if (texture.id == 0) {
-            ENGINE_LOG_ERROR("无法加载纹理：%s", file.c_str());
+            FEATHER2D_LOG_ERROR("无法加载纹理：%s", file.c_str());
             return nullptr;
         }
         return wrapTexture(texture);
@@ -61,7 +61,7 @@ std::shared_ptr<Font> ResourceManager::LoadFont(const std::string &path, int fon
         const std::string file = compositeKey.substr(0, split);
         Font font = ::LoadFontEx(file.c_str(), fontSize, nullptr, 0);
         if (font.texture.id == 0) {
-            ENGINE_LOG_ERROR("无法加载字体：%s", file.c_str());
+            FEATHER2D_LOG_ERROR("无法加载字体：%s", file.c_str());
             return nullptr;
         }
         return wrapFont(font);
@@ -75,7 +75,7 @@ std::shared_ptr<Texture2D> ResourceManager::ReloadTexture(const std::string &pat
         return LoadTexture(path);
     Texture2D texture = ::LoadTexture(key.c_str());
     if (texture.id == 0) {
-        ENGINE_LOG_ERROR("无法重新加载纹理：%s", key.c_str());
+        FEATHER2D_LOG_ERROR("无法重新加载纹理：%s", key.c_str());
         return existing;
     }
     if (existing->id != 0)
@@ -93,7 +93,7 @@ std::shared_ptr<Font> ResourceManager::ReloadFont(const std::string &path, int f
         return LoadFont(path, fontSize);
     Font font = ::LoadFontEx(file.c_str(), fontSize, nullptr, 0);
     if (font.texture.id == 0) {
-        ENGINE_LOG_ERROR("无法重新加载字体：%s", file.c_str());
+        FEATHER2D_LOG_ERROR("无法重新加载字体：%s", file.c_str());
         return existing;
     }
     if (existing->texture.id != 0)
@@ -117,4 +117,4 @@ void ResourceManager::ResetStats() {
     fonts_.ResetStats();
 }
 
-} // namespace Engine
+} // namespace Feather2D

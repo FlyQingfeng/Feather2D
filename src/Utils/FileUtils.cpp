@@ -1,8 +1,8 @@
 #include "Utils/FileUtils.h"
-#include "Engine.h"
+#include "Feather2D.h"
 #include <filesystem>
 
-namespace Engine {
+namespace Feather2D {
 
 std::ifstream FileUtils::OpenRead(const std::string& path) {
     // 使用 filesystem 处理中文路径
@@ -29,13 +29,13 @@ std::uintmax_t FileUtils::GetSize(const std::string& path) {
 
 std::string FileUtils::ReadAllText(const std::string& path) {
     if (!Exists(path)) {
-        ENGINE_LOG_ERROR("文件不存在：%s", path.c_str());
+        FEATHER2D_LOG_ERROR("文件不存在：%s", path.c_str());
         return std::string();
     }
     
     std::ifstream file = OpenRead(path);
     if (!file.is_open()) {
-        ENGINE_LOG_ERROR("无法打开文件：%s", path.c_str());
+        FEATHER2D_LOG_ERROR("无法打开文件：%s", path.c_str());
         return std::string();
     }
     
@@ -46,7 +46,7 @@ std::string FileUtils::ReadAllText(const std::string& path) {
     
     file.close();
     
-    ENGINE_LOG_DEBUG("读取文件：%s (%zu 字节)", path.c_str(), result.size());
+    FEATHER2D_LOG_DEBUG("读取文件：%s (%zu 字节)", path.c_str(), result.size());
     return result;
 }
 
@@ -54,13 +54,13 @@ std::vector<std::string> FileUtils::ReadAllLines(const std::string& path) {
     std::vector<std::string> lines;
     
     if (!Exists(path)) {
-        ENGINE_LOG_ERROR("文件不存在：%s", path.c_str());
+        FEATHER2D_LOG_ERROR("文件不存在：%s", path.c_str());
         return lines;
     }
     
     std::ifstream file = OpenRead(path);
     if (!file.is_open()) {
-        ENGINE_LOG_ERROR("无法打开文件：%s", path.c_str());
+        FEATHER2D_LOG_ERROR("无法打开文件：%s", path.c_str());
         return lines;
     }
     
@@ -70,7 +70,7 @@ std::vector<std::string> FileUtils::ReadAllLines(const std::string& path) {
     }
     
     file.close();
-    ENGINE_LOG_DEBUG("读取文件行数：%zu", lines.size());
+    FEATHER2D_LOG_DEBUG("读取文件行数：%zu", lines.size());
     return lines;
 }
 
@@ -83,14 +83,14 @@ bool FileUtils::WriteAllText(const std::string& path, const std::string& content
     
     std::ofstream file = OpenWrite(path);
     if (!file.is_open()) {
-        ENGINE_LOG_ERROR("无法创建文件：%s", path.c_str());
+        FEATHER2D_LOG_ERROR("无法创建文件：%s", path.c_str());
         return false;
     }
     
     file << content;
     file.close();
     
-    ENGINE_LOG_INFO("写入文件：%s", path.c_str());
+    FEATHER2D_LOG_INFO("写入文件：%s", path.c_str());
     return true;
 }
 
@@ -110,29 +110,29 @@ bool FileUtils::AppendText(const std::string& path, const std::string& content) 
 cJSON* FileUtils::LoadJSON(const std::string& path) {
     std::string content = ReadAllText(path);
     if (content.empty()) {
-        ENGINE_LOG_ERROR("JSON 文件为空或读取失败： %s", path.c_str());
+        FEATHER2D_LOG_ERROR("JSON 文件为空或读取失败： %s", path.c_str());
         return nullptr;
     }
     
     cJSON* root = cJSON_Parse(content.c_str());
     if (!root) {
-        ENGINE_LOG_ERROR("JSON 解析失败： %s", path.c_str());
+        FEATHER2D_LOG_ERROR("JSON 解析失败： %s", path.c_str());
         return nullptr;
     }
     
-    ENGINE_LOG_DEBUG("JSON 加载成功： %s \n %s", path.c_str(),content.c_str());
+    FEATHER2D_LOG_DEBUG("JSON 加载成功： %s \n %s", path.c_str(),content.c_str());
     return root;
 }
 
 bool FileUtils::SaveJSON(const std::string& path, cJSON* root, bool formatted) {
     if (!root) {
-        ENGINE_LOG_ERROR("JSON 根节点为空 ");
+        FEATHER2D_LOG_ERROR("JSON 根节点为空 ");
         return false;
     }
     
     char* jsonStr = formatted ? cJSON_Print(root) : cJSON_PrintUnformatted(root);
     if (!jsonStr) {
-        ENGINE_LOG_ERROR("JSON 序列化失败 ");
+        FEATHER2D_LOG_ERROR("JSON 序列化失败 ");
         return false;
     }
     
@@ -158,4 +158,4 @@ std::string FileUtils::Combine(const std::string& path1, const std::string& path
     return (std::filesystem::u8path(path1) / path2).string();
 }
 
-} // namespace Engine
+} // namespace Feather2D

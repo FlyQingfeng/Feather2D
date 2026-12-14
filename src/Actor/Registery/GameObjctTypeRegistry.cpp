@@ -4,7 +4,7 @@
 #include "GameObjctTypeRegistry.h"
 #include <unordered_map>
 #include <mutex>
-namespace Engine::game_object {
+namespace Feather2D::game_object {
     namespace {
         GameTypeId next_id = 1;
         std::unordered_map<std::string_view, GameTypeId> name_to_id;

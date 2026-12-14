@@ -2,8 +2,8 @@
 // Sprite frame animator component.
 //
 
-#ifndef ENGINE_ANIMATOR_H
-#define ENGINE_ANIMATOR_H
+#ifndef FEATHER2D_ANIMATOR_H
+#define FEATHER2D_ANIMATOR_H
 
 #include <cstddef>
 #include <functional>
@@ -13,7 +13,7 @@
 #include "Component/Component.h"
 #include "Animation/AnimationClip.h"
 
-namespace Engine {
+namespace Feather2D {
 
     class Animator : public Component {
         DECLARE_COMPONENT_CLASS(Animator)
@@ -70,6 +70,6 @@ namespace Engine {
         std::function<void(int)> frameChanged_;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_ANIMATOR_H
+#endif // FEATHER2D_ANIMATOR_H

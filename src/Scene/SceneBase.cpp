@@ -7,13 +7,13 @@
 #include "Actor/Actor.h"
 #include "Logger.h"
 
-Engine::SceneBase::SceneBase() = default;
+Feather2D::SceneBase::SceneBase() = default;
 
-void Engine::SceneBase::registerTypeCount(std::string_view type_name) {
+void Feather2D::SceneBase::registerTypeCount(std::string_view type_name) {
     ++gameObjectTypeNumMap_[std::string(type_name)];
 }
 
-void Engine::SceneBase::unregisterTypeCount(std::string_view type_name) {
+void Feather2D::SceneBase::unregisterTypeCount(std::string_view type_name) {
     auto it = gameObjectTypeNumMap_.find(std::string(type_name));
     if (it == gameObjectTypeNumMap_.end())
         return;
@@ -21,7 +21,7 @@ void Engine::SceneBase::unregisterTypeCount(std::string_view type_name) {
         gameObjectTypeNumMap_.erase(it);
 }
 
-Ref<Engine::GameObject> Engine::SceneBase::createGameObjectByType(const std::string &type_name) {
+Ref<Feather2D::GameObject> Feather2D::SceneBase::createGameObjectByType(const std::string &type_name) {
     if (type_name.empty())
         return nullptr;
     for (int n = 1;; ++n) {
@@ -31,7 +31,7 @@ Ref<Engine::GameObject> Engine::SceneBase::createGameObjectByType(const std::str
     }
 }
 
-Ref<Engine::GameObject> Engine::SceneBase::createGameObjectByType(const std::string &type_name,
+Ref<Feather2D::GameObject> Feather2D::SceneBase::createGameObjectByType(const std::string &type_name,
                                                                   const std::string &name) {
     if (type_name.empty() || name.empty() || gamObjects_.find(name) != gamObjects_.end())
         return nullptr;
@@ -48,7 +48,7 @@ Ref<Engine::GameObject> Engine::SceneBase::createGameObjectByType(const std::str
     return obj;
 }
 
-bool Engine::SceneBase::destroyGameObject(const std::string &name) {
+bool Feather2D::SceneBase::destroyGameObject(const std::string &name) {
     auto it = gamObjects_.find(name);
     if (it == gamObjects_.end())
         return false;
@@ -62,17 +62,17 @@ bool Engine::SceneBase::destroyGameObject(const std::string &name) {
     return true;
 }
 
-bool Engine::SceneBase::destroyGameObject(Ref<GameObject> obj) {
+bool Feather2D::SceneBase::destroyGameObject(Ref<GameObject> obj) {
     if (!obj)
         return false;
     return destroyGameObject(obj->getName());
 }
 
-bool Engine::SceneBase::init() {
+bool Feather2D::SceneBase::init() {
     return true;
 }
 
-void Engine::SceneBase::update(double deltaTime) {
+void Feather2D::SceneBase::update(double deltaTime) {
     // Snapshot so creating/destroying objects during object updates is safe.
     std::vector<Ref<GameObject>> objects;
     objects.reserve(gamObjects_.size());
@@ -95,7 +95,7 @@ void Engine::SceneBase::update(double deltaTime) {
         destroyGameObject(name);
 }
 
-void Engine::SceneBase::render() {
+void Feather2D::SceneBase::render() {
     for (auto &entry : gamObjects_) {
         auto &obj = entry.second;
         if (obj && obj->isActive() && !obj->isMarkedForDestroy())
@@ -103,7 +103,7 @@ void Engine::SceneBase::render() {
     }
 }
 
-void Engine::SceneBase::destroy() {
+void Feather2D::SceneBase::destroy() {
     for (auto &entry : gamObjects_) {
         if (entry.second && !entry.second->isMarkedForDestroy())
             entry.second->destroy();
@@ -113,21 +113,21 @@ void Engine::SceneBase::destroy() {
     player_.reset();
 }
 
-Engine::SceneBase::~SceneBase() {
+Feather2D::SceneBase::~SceneBase() {
     // Qualified call: derived destructors have already run.
     SceneBase::destroy();
 }
 
-int Engine::SceneBase::getGameObjectNum() {
+int Feather2D::SceneBase::getGameObjectNum() {
     return static_cast<int>(gamObjects_.size());
 }
 
-int Engine::SceneBase::getGameObjectNum(const std::string &type_name) {
+int Feather2D::SceneBase::getGameObjectNum(const std::string &type_name) {
     auto it = gameObjectTypeNumMap_.find(type_name);
     return it == gameObjectTypeNumMap_.end() ? 0 : it->second;
 }
 
-Ref<Engine::GameObject> Engine::SceneBase::findGameObject(const std::string &name) const {
+Ref<Feather2D::GameObject> Feather2D::SceneBase::findGameObject(const std::string &name) const {
     auto it = gamObjects_.find(name);
     return it == gamObjects_.end() ? nullptr : it->second;
 }

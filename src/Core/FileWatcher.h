@@ -3,8 +3,8 @@
 // Avoids platform-specific watcher APIs and is deterministic to test.
 //
 
-#ifndef ENGINE_FILEWATCHER_H
-#define ENGINE_FILEWATCHER_H
+#ifndef FEATHER2D_FILEWATCHER_H
+#define FEATHER2D_FILEWATCHER_H
 
 #include <cstddef>
 #include <filesystem>
@@ -14,7 +14,7 @@
 #include <utility>
 #include <vector>
 
-namespace Engine {
+namespace Feather2D {
 
     class FileWatcher {
     public:
@@ -49,6 +49,6 @@ namespace Engine {
         Callback callback_;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_FILEWATCHER_H
+#endif // FEATHER2D_FILEWATCHER_H

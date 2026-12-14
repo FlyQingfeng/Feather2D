@@ -3,8 +3,8 @@
 // Call Update() once per frame before querying edge-triggered states.
 //
 
-#ifndef ENGINE_INPUTMANAGER_H
-#define ENGINE_INPUTMANAGER_H
+#ifndef FEATHER2D_INPUTMANAGER_H
+#define FEATHER2D_INPUTMANAGER_H
 
 #include <functional>
 #include <initializer_list>
@@ -15,7 +15,7 @@
 
 #include "raylib.h"
 
-namespace Engine {
+namespace Feather2D {
 
     class InputManager {
     public:
@@ -87,6 +87,6 @@ namespace Engine {
         std::function<bool(int)> mouseProvider_;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_INPUTMANAGER_H
+#endif // FEATHER2D_INPUTMANAGER_H

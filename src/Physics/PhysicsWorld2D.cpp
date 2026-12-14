@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace Engine {
+namespace Feather2D {
 
 int PhysicsWorld2D::addBody(Rectangle rect, bool isStatic, std::uint32_t layer,
                             std::uint32_t mask) {
@@ -260,4 +260,4 @@ bool PhysicsWorld2D::raycast(Vector2 origin, Vector2 direction, float maxDistanc
     return raycast(origin, direction, maxDistance, kPhysicsLayerAll, hit);
 }
 
-} // namespace Engine
+} // namespace Feather2D

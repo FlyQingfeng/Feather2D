@@ -2,13 +2,13 @@
 // Fixed timestep accumulator: decouples render frame rate from fixed physics ticks.
 //
 
-#ifndef ENGINE_FIXEDTIMESTEP_H
-#define ENGINE_FIXEDTIMESTEP_H
+#ifndef FEATHER2D_FIXEDTIMESTEP_H
+#define FEATHER2D_FIXEDTIMESTEP_H
 
 #include <algorithm>
 #include <cmath>
 
-namespace Engine {
+namespace Feather2D {
 
     class FixedTimestep {
     public:
@@ -84,6 +84,6 @@ namespace Engine {
         double accumulator_ = 0.0;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_FIXEDTIMESTEP_H
+#endif // FEATHER2D_FIXEDTIMESTEP_H

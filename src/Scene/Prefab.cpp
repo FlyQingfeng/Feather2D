@@ -11,7 +11,7 @@
 #include "Scene/SceneBase.h"
 #include "Utils/FileUtils.h"
 
-namespace Engine {
+namespace Feather2D {
 
 namespace {
 bool numberField(const cJSON *object, const char *key, float &out) {
@@ -102,7 +102,7 @@ Ref<GameObject> SpawnGameObjectFromJSON(SceneBase &scene, const cJSON *objectJso
     if (cJSON_IsObject(animatorJson)) {
         if (auto *animator = object->addComponent<Animator>()) {
             if (!animator->loadFromJSON(animatorJson))
-                ENGINE_LOG_WARNING("Prefab 动画组件配置加载失败");
+                FEATHER2D_LOG_WARNING("Prefab 动画组件配置加载失败");
         }
     }
 
@@ -124,7 +124,7 @@ Ref<GameObject> SpawnGameObjectFromJSON(SceneBase &scene, const cJSON *objectJso
             auto component =
                 ClassFactory<Component>::Instance().Create(typeJson->valuestring);
             if (!component) {
-                ENGINE_LOG_WARNING("Prefab 未注册组件类型：%s", typeJson->valuestring);
+                FEATHER2D_LOG_WARNING("Prefab 未注册组件类型：%s", typeJson->valuestring);
                 continue;
             }
             auto *attached =
@@ -134,7 +134,7 @@ Ref<GameObject> SpawnGameObjectFromJSON(SceneBase &scene, const cJSON *objectJso
             const cJSON *properties = cJSON_GetObjectItem(desc, "properties");
             const cJSON *config = cJSON_IsObject(properties) ? properties : desc;
             if (!attached->loadFromJSON(config))
-                ENGINE_LOG_WARNING("Prefab 组件配置加载失败：%s", typeJson->valuestring);
+                FEATHER2D_LOG_WARNING("Prefab 组件配置加载失败：%s", typeJson->valuestring);
         }
     }
 
@@ -161,7 +161,7 @@ int LoadObjectsFromJSON(SceneBase &scene, const cJSON *root) {
         if (SpawnGameObjectFromJSON(scene, item))
             ++spawned;
         else
-            ENGINE_LOG_WARNING("Prefab 对象创建失败");
+            FEATHER2D_LOG_WARNING("Prefab 对象创建失败");
     }
     return spawned;
 }
@@ -246,4 +246,4 @@ bool SaveSceneJSON(const SceneBase &scene, const std::string &path) {
     return ok;
 }
 
-} // namespace Engine
+} // namespace Feather2D

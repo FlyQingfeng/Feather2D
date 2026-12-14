@@ -2,8 +2,8 @@
 // Generic 2D tile map with JSON loading, collision queries and tileset rendering.
 //
 
-#ifndef ENGINE_TILEMAP_H
-#define ENGINE_TILEMAP_H
+#ifndef FEATHER2D_TILEMAP_H
+#define FEATHER2D_TILEMAP_H
 
 #include <string>
 #include <unordered_set>
@@ -12,7 +12,7 @@
 #include "raylib.h"
 #include "cJSON.h"
 
-namespace Engine {
+namespace Feather2D {
 
     constexpr int kEmptyTile = 0;
 
@@ -85,6 +85,6 @@ namespace Engine {
         std::vector<TileLayer> layers_;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_TILEMAP_H
+#endif // FEATHER2D_TILEMAP_H

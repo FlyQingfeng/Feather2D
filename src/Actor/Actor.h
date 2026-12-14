@@ -7,14 +7,14 @@
 #include "ClassFactory.h"
 #include "GameObject.h"
 
-namespace Engine {
-    class Actor : public Engine::GameObject{
+namespace Feather2D {
+    class Actor : public Feather2D::GameObject{
         // DECLARE_GAMEOBJECT_CLASS(Actor);
         DECLARE_GAMEOBJECT_CLASS_AS(Actor,"Actor");
 
     public:
         // 显式声明继承基类的构造函数
-        using Engine::GameObject::GameObject;
+        using Feather2D::GameObject::GameObject;
 
 
         bool init() override;

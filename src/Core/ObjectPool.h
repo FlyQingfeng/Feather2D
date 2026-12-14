@@ -2,8 +2,8 @@
 // Generic object pool for reusable game objects.
 //
 
-#ifndef ENGINE_OBJECTPOOL_H
-#define ENGINE_OBJECTPOOL_H
+#ifndef FEATHER2D_OBJECTPOOL_H
+#define FEATHER2D_OBJECTPOOL_H
 
 #include <algorithm>
 #include <cstddef>
@@ -11,7 +11,7 @@
 #include <memory>
 #include <vector>
 
-namespace Engine {
+namespace Feather2D {
 
     template <typename T>
     class ObjectPool {
@@ -85,6 +85,6 @@ namespace Engine {
         std::size_t inUse_ = 0;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_OBJECTPOOL_H
+#endif // FEATHER2D_OBJECTPOOL_H

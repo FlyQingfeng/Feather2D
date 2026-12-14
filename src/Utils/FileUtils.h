@@ -1,5 +1,5 @@
-#ifndef ENGINE_FILEUTILS_H
-#define ENGINE_FILEUTILS_H
+#ifndef FEATHER2D_FILEUTILS_H
+#define FEATHER2D_FILEUTILS_H
 
 #include <string>
 #include <fstream>
@@ -9,7 +9,7 @@
 
 #include "cJSON.h"
 
-namespace Engine {
+namespace Feather2D {
 
     class FileUtils {
     public:
@@ -41,6 +41,6 @@ namespace Engine {
         static std::string Combine(const std::string& path1, const std::string& path2);
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
 #endif

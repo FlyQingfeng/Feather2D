@@ -3,8 +3,8 @@
 // deletion of GameObjects in a SceneBase. Input is decoupled for testing.
 //
 
-#ifndef ENGINE_SCENEEDITOR_H
-#define ENGINE_SCENEEDITOR_H
+#ifndef FEATHER2D_SCENEEDITOR_H
+#define FEATHER2D_SCENEEDITOR_H
 
 #include <string>
 
@@ -12,7 +12,7 @@
 #include "Scene/SceneBase.h"
 #include "raylib.h"
 
-namespace Engine {
+namespace Feather2D {
 
     struct EditorInput {
         Vector2 mouseScreen{0, 0};
@@ -73,6 +73,6 @@ namespace Engine {
         Vector2 mouseWorld_{0, 0};
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_SCENEEDITOR_H
+#endif // FEATHER2D_SCENEEDITOR_H

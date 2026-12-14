@@ -3,8 +3,8 @@
 // scroll view and canvas. Input state is decoupled from rendering.
 //
 
-#ifndef ENGINE_UISYSTEM_H
-#define ENGINE_UISYSTEM_H
+#ifndef FEATHER2D_UISYSTEM_H
+#define FEATHER2D_UISYSTEM_H
 
 #include <functional>
 #include <memory>
@@ -14,7 +14,7 @@
 
 #include "raylib.h"
 
-namespace Engine {
+namespace Feather2D {
 
     class InputManager;
 
@@ -184,6 +184,6 @@ namespace Engine {
         std::vector<std::shared_ptr<UIElement>> elements_;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_UISYSTEM_H
+#endif // FEATHER2D_UISYSTEM_H

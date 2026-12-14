@@ -1,15 +1,15 @@
-# GameEngine
+# Feather2D
 
-基于 **C++17 + raylib + cJSON + CMake** 的轻量级 2D 游戏引擎，以静态库目标 `GameEngine` 提供，供多个游戏项目复用的独立仓库。
+基于 **C++17 + raylib + cJSON + CMake** 的轻量级 2D 游戏引擎，以静态库目标 `Feather2D` 提供，供多个游戏项目复用的独立仓库。
 
 当前版本：`2.1.0`
 
 ## 目录结构
 
 ```text
-GameEngine
+Feather2D
 ├── CMakeLists.txt
-├── include                 公共入口头文件（Engine.h / DefType.h / Logger.h）
+├── include                 公共入口头文件（Feather2D.h / DefType.h / Logger.h）
 ├── src
 │   ├── Actor                GameObject / Actor / 组件系统 / 类工厂
 │   ├── Animation            AnimationClip / Animator
@@ -27,7 +27,7 @@ GameEngine
 │   ├── TileMap              TileMap
 │   ├── UI                   UICanvas / UIButton / UILabel / UIImage / UIScrollView / UILayout
 │   └── Utils                FileUtils / Math / Util
-├── tests                    EngineTests 引擎单元测试
+├── tests                    Feather2DTests 引擎单元测试
 └── libs                     raylib（Windows 预编译库）与 cJSON 源码
 ```
 
@@ -59,56 +59,56 @@ cmake --build cmake-build-debug
 ctest --test-dir cmake-build-debug --output-on-failure
 ```
 
-`EngineTests` 覆盖核心、组件、动画、物理、UI、Tween、TileMap、粒子、对象池、Prefab、状态机、文件监视、相机、编辑器等逻辑。
+`Feather2DTests` 覆盖核心、组件、动画、物理、UI、Tween、TileMap、粒子、对象池、Prefab、状态机、文件监视、相机、编辑器等逻辑。
 
 ## 在其他项目中引用
 
 ### 1. 同级目录 / 子模块（推荐）
 
 ```cmake
-add_subdirectory(external/GameEngine)   # 或 ../GameEngine
+add_subdirectory(external/Feather2D)   # 或 ../Feather2D
 add_executable(MyGame ...)
-target_link_libraries(MyGame PRIVATE GameEngine)
+target_link_libraries(MyGame PRIVATE Feather2D)
 ```
 
 推荐的仓库组织方式：
 
-- **同级目录**：`SuperMario/` 与 `GameEngine/` 并列，`SuperMario` 的 CMake 自动查找 `../GameEngine`
+- **同级目录**：`SuperMario/` 与 `Feather2D/` 并列，`SuperMario` 的 CMake 自动查找 `../Feather2D`
 - **Git 子模块**：
   ```powershell
-  git submodule add https://github.com/<owner>/GameEngine.git external/GameEngine
+  git submodule add https://github.com/<owner>/Feather2D.git external/Feather2D
   ```
 
-`GameEngine` 的 `PUBLIC` 包含目录已经导出引擎头文件、raylib 与 cJSON 头文件，游戏项目只需链接 `GameEngine`（或 `GameEngine::GameEngine`），无需单独链接 raylib/cJSON。
+`Feather2D` 的 `PUBLIC` 包含目录已经导出引擎头文件、raylib 与 cJSON 头文件，游戏项目只需链接 `Feather2D`（或 `Feather2D::Feather2D`），无需单独链接 raylib/cJSON。
 
 ### 2. CMake FetchContent
 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(GameEngine
-  GIT_REPOSITORY https://github.com/<owner>/GameEngine.git
+FetchContent_Declare(Feather2D
+  GIT_REPOSITORY https://github.com/<owner>/Feather2D.git
   GIT_TAG main)
-FetchContent_MakeAvailable(GameEngine)
-target_link_libraries(MyGame PRIVATE GameEngine)
+FetchContent_MakeAvailable(Feather2D)
+target_link_libraries(MyGame PRIVATE Feather2D)
 ```
 
 ### 3. 使用示例
 
 ```cpp
-#include "Engine.h"
+#include "Feather2D.h"
 
 int main() {
-    if (!Engine::initialize("My Game", 1200, 600))
+    if (!Feather2D::initialize("My Game", 1200, 600))
         return -1;
-    Engine::setTargetFPS(60);
+    Feather2D::setTargetFPS(60);
 
-    while (!Engine::shouldClose()) {
-        Engine::update();
-        Engine::beginDraw();
-        Engine::render();
-        Engine::endDraw();
+    while (!Feather2D::shouldClose()) {
+        Feather2D::update();
+        Feather2D::beginDraw();
+        Feather2D::render();
+        Feather2D::endDraw();
     }
-    Engine::shutdown();
+    Feather2D::shutdown();
 }
 ```
 

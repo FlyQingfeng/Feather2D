@@ -4,7 +4,7 @@
 
 #include "Actor.h"
 
-namespace Engine {
+namespace Feather2D {
     bool Actor::init() {
         return GameObject::init();
     }

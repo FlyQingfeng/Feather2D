@@ -2,7 +2,7 @@
 
 #include <cmath>
 
-namespace Engine {
+namespace Feather2D {
 
 Timer::Timer(double duration, bool repeating)
     : duration_(duration > 0.0 ? duration : 0.0), repeating_(repeating) {}
@@ -54,4 +54,4 @@ double Timer::getRemaining() const {
     return remaining > 0.0 ? remaining : 0.0;
 }
 
-} // namespace Engine
+} // namespace Feather2D

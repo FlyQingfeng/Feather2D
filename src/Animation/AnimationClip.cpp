@@ -5,7 +5,7 @@
 
 #include "Utils/FileUtils.h"
 
-namespace Engine {
+namespace Feather2D {
 
 namespace {
 float numberField(const cJSON *object, const char *key, float fallback) {
@@ -176,4 +176,4 @@ bool LoadAnimationClipsJSON(const std::string &path,
     return true;
 }
 
-} // namespace Engine
+} // namespace Feather2D

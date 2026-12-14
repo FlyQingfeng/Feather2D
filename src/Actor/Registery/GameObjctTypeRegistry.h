@@ -7,7 +7,7 @@
 #include <string_view>
 #include <cstdint>
 
-namespace Engine::game_object {
+namespace Feather2D::game_object {
 
 using GameTypeId = uint32_t;
 GameTypeId registerType(std::string_view name);

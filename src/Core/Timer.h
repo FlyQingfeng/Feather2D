@@ -2,10 +2,10 @@
 // Lightweight countdown / repeating timer.
 //
 
-#ifndef ENGINE_TIMER_H
-#define ENGINE_TIMER_H
+#ifndef FEATHER2D_TIMER_H
+#define FEATHER2D_TIMER_H
 
-namespace Engine {
+namespace Feather2D {
 
     class Timer {
     public:
@@ -35,6 +35,6 @@ namespace Engine {
         bool repeating_ = false;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_TIMER_H
+#endif // FEATHER2D_TIMER_H

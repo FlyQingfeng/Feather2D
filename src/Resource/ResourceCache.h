@@ -4,8 +4,8 @@
 // automatically (via the deleter attached by the factory) when the last handle drops.
 //
 
-#ifndef ENGINE_RESOURCECACHE_H
-#define ENGINE_RESOURCECACHE_H
+#ifndef FEATHER2D_RESOURCECACHE_H
+#define FEATHER2D_RESOURCECACHE_H
 
 #include <cstddef>
 #include <functional>
@@ -13,7 +13,7 @@
 #include <string>
 #include <unordered_map>
 
-namespace Engine {
+namespace Feather2D {
 
     template <typename T, typename Key = std::string>
     class ResourceCache {
@@ -87,6 +87,6 @@ namespace Engine {
         std::size_t misses_ = 0;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_RESOURCECACHE_H
+#endif // FEATHER2D_RESOURCECACHE_H

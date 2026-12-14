@@ -2,10 +2,10 @@
 // Created by Administrator on 2026/2/19.
 //
 
-#include "Engine.h"
+#include "Feather2D.h"
 
 #include "raylib.h"
-namespace Engine {
+namespace Feather2D {
     GameEngine & GameEngine::getEngine() {
         static GameEngine instance;
         return instance;
@@ -14,7 +14,7 @@ namespace Engine {
     bool GameEngine::initialize(const char *title, int width, int height) {
         ::InitWindow( width, height, title);
 
-#ifdef ENGINE_DEBUG
+#ifdef FEATHER2D_DEBUG
         setTraceLogLevel(LOG_DEBUG);
 #else
         setTraceLogLevel(LOG_NONE);

@@ -4,7 +4,7 @@
 
 #include "Logger.h"
 
-namespace Engine {
+namespace Feather2D {
 
 SceneManager &SceneManager::Instance() {
     static SceneManager instance;
@@ -69,11 +69,11 @@ void SceneManager::applyPush(ScenePtr scene) {
     if (!scene)
         return;
     if (std::find(scenes_.begin(), scenes_.end(), scene) != scenes_.end()) {
-        ENGINE_LOG_WARNING("场景已在栈中，忽略重复 PushScene");
+        FEATHER2D_LOG_WARNING("场景已在栈中，忽略重复 PushScene");
         return;
     }
     if (!scene->init()) {
-        ENGINE_LOG_ERROR("场景初始化失败，忽略 PushScene");
+        FEATHER2D_LOG_ERROR("场景初始化失败，忽略 PushScene");
         return;
     }
     scenes_.push_back(std::move(scene));
@@ -83,7 +83,7 @@ void SceneManager::applyReplace(ScenePtr scene) {
     if (!scene)
         return;
     if (!scene->init()) {
-        ENGINE_LOG_ERROR("场景初始化失败，保留原场景");
+        FEATHER2D_LOG_ERROR("场景初始化失败，保留原场景");
         return;
     }
     if (!scenes_.empty()) {
@@ -130,4 +130,4 @@ SceneManager::ScenePtr SceneManager::GetScene(std::size_t index) const {
     return scenes_[index];
 }
 
-} // namespace Engine
+} // namespace Feather2D

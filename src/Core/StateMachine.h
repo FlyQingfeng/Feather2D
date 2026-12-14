@@ -2,15 +2,15 @@
 // Generic finite state machine with enter/update/exit callbacks.
 //
 
-#ifndef ENGINE_STATEMACHINE_H
-#define ENGINE_STATEMACHINE_H
+#ifndef FEATHER2D_STATEMACHINE_H
+#define FEATHER2D_STATEMACHINE_H
 
 #include <functional>
 #include <optional>
 #include <unordered_map>
 #include <utility>
 
-namespace Engine {
+namespace Feather2D {
 
     template <typename StateId, typename Hash = std::hash<StateId>>
     class StateMachine {
@@ -128,6 +128,6 @@ namespace Engine {
         bool running_ = false;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
-#endif // ENGINE_STATEMACHINE_H
+#endif // FEATHER2D_STATEMACHINE_H

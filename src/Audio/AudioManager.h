@@ -15,7 +15,7 @@
 #include <unordered_map>
 #include "raylib.h"
 
-namespace Engine {
+namespace Feather2D {
 
     class AudioManager {
     public:
@@ -67,6 +67,6 @@ namespace Engine {
         bool isMuted;
     };
 
-} // namespace Engine
+} // namespace Feather2D
 
 #endif //SUPERMARIO_AUDIOMANAGER_H

@@ -5,7 +5,7 @@
 
 #include "Graphics/Renderer.h"
 
-namespace Engine {
+namespace Feather2D {
 
 namespace {
 unsigned char lerpChannel(unsigned char a, unsigned char b, float t) {
@@ -123,4 +123,4 @@ int ParticleSystem::getActiveCount() const {
     return count;
 }
 
-} // namespace Engine
+} // namespace Feather2D

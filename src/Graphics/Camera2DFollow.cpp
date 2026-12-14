@@ -5,7 +5,7 @@
 
 #include "Graphics/CameraUtils.h"
 
-namespace Engine {
+namespace Feather2D {
 
 void Camera2DFollow::setViewportSize(int width, int height) {
     if (width > 0)
@@ -91,4 +91,4 @@ Rectangle Camera2DFollow::getViewRect() const {
     return CameraViewRect(camera_, viewportWidth_, viewportHeight_);
 }
 
-} // namespace Engine
+} // namespace Feather2D
