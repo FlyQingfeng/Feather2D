@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(Feather2D VERSION 2.3 LANGUAGES CXX C)
+project(Feather2D VERSION 2.4 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

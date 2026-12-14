@@ -2,7 +2,7 @@
 
 基于 **C++26 + raylib + cJSON + CMake** 的轻量级 2D 游戏引擎，以静态库目标 `Feather2D` 提供，供多个游戏项目复用的独立仓库。
 
-当前版本：`2.3.0`
+当前版本：`2.4.0`
 
 > 要求：CMake 3.25+，GCC 16+（使用 `-std=c++26 -freflection` 启用 C++26 反射）。
 > CMake 目标 `Feather2D` 会通过 `PUBLIC` 编译选项自动向使用方传递 `-freflection`。

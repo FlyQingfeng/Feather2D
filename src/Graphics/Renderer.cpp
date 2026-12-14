@@ -17,6 +17,11 @@ void Feather2D::Renderer::DrawTextEx(const Font &font, const std::string &text, 
     ::DrawTextEx(font, text.c_str(), position, fontSize, spacing, color);
 }
 
+Vector2 Feather2D::Renderer::MeasureTextEx(const Font &font, const std::string &text,
+                                           float fontSize, float spacing) {
+    return ::MeasureTextEx(font, text.c_str(), fontSize, spacing);
+}
+
 void Feather2D::Renderer::DrawTexture(const Texture2D &texture, int x, int y, Color tint) {
     ::DrawTexture(texture, x, y, tint);
 }

@@ -96,6 +96,12 @@ UIInput UIInput::FromInputManager(InputManager &input) {
     result.mousePressed = input.IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
     result.mouseReleased = input.IsMouseButtonReleased(MOUSE_BUTTON_LEFT);
     result.mouseWheel = input.GetMouseWheelMove();
+    result.textInput = input.GetTextInput();
+    result.backspacePressed = input.IsKeyPressed(KEY_BACKSPACE);
+    result.enterPressed =
+        input.IsKeyPressed(KEY_ENTER) || input.IsKeyPressed(KEY_KP_ENTER);
+    result.tabPressed = input.IsKeyPressed(KEY_TAB);
+    result.escapePressed = input.IsKeyPressed(KEY_ESCAPE);
     return result;
 }
 
@@ -332,6 +338,84 @@ void UIScrollView::update(const UIInput &input) {
     }
     if (input.mouseReleased || !input.mouseDown)
         scrolling_ = false;
+}
+
+void UITextInput::setText(const std::string &value) {
+    text = value;
+    if (maxLength >= 0 && text.size() > static_cast<std::size_t>(maxLength))
+        text.resize(static_cast<std::size_t>(maxLength));
+    if (onChange)
+        onChange(text);
+}
+
+void UITextInput::update(const UIInput &input) {
+    if (!visible || !enabled) {
+        focused = false;
+        return;
+    }
+    if (input.mousePressed)
+        focused = !input.pointerBlocked && hitTest(input.mousePosition);
+    if (!focused)
+        return;
+
+    bool changed = false;
+    for (std::size_t i = 0; i < input.textInput.size();) {
+        const std::size_t length = utf8CodepointLength(input.textInput, i);
+        const unsigned char c = static_cast<unsigned char>(input.textInput[i]);
+        if (c >= 32 && c != 127 &&
+            (maxLength < 0 ||
+             text.size() + length <= static_cast<std::size_t>(maxLength))) {
+            text.append(input.textInput, i, length);
+            changed = true;
+        }
+        i += length;
+    }
+    if (input.backspacePressed && !text.empty()) {
+        std::size_t cut = text.size() - 1;
+        while (cut > 0 && (static_cast<unsigned char>(text[cut]) & 0xC0u) == 0x80u)
+            --cut;
+        text.erase(cut);
+        changed = true;
+    }
+    if (changed && onChange)
+        onChange(text);
+    if (input.enterPressed && onSubmit)
+        onSubmit(text);
+}
+
+void UITextInput::render() const {
+    if (!visible)
+        return;
+    Renderer::DrawRectangleRec(bounds, backgroundColor);
+    Renderer::DrawRectangleLinesEx(bounds, focused ? 2.0f : 1.0f,
+                                   focused ? focusedBorderColor : borderColor);
+    const std::string display =
+        password ? std::string(text.size() > 0 ? text.size() : 0, '*') : text;
+    const float padding = 10.0f;
+    const float x = bounds.x + padding;
+    const float y = bounds.y +
+                    (bounds.height - static_cast<float>(fontSize)) * 0.5f;
+    if (!display.empty()) {
+        if (font)
+            Renderer::DrawTextEx(*font, display, {x, y}, static_cast<float>(fontSize), 0.0f,
+                                 textColor);
+        else
+            Renderer::DrawText(display, static_cast<int>(x), static_cast<int>(y), fontSize,
+                               textColor);
+    } else if (!placeholder.empty()) {
+        if (font)
+            Renderer::DrawTextEx(*font, placeholder, {x, y}, static_cast<float>(fontSize),
+                                 0.0f, placeholderColor);
+        else
+            Renderer::DrawText(placeholder, static_cast<int>(x), static_cast<int>(y),
+                               fontSize, placeholderColor);
+    }
+    if (focused && std::fmod(static_cast<float>(::GetTime()), 1.0f) < 0.55f) {
+        const float textWidth = measureText(font, display, fontSize, 0.0f);
+        const float cursorX = x + textWidth + 2.0f;
+        Renderer::DrawRectangle(static_cast<int>(cursorX), static_cast<int>(y),
+                                2, fontSize, textColor);
+    }
 }
 
 void UICanvas::addElement(std::shared_ptr<UIElement> element) {

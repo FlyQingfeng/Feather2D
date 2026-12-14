@@ -1,5 +1,6 @@
 #include "Feather2D.h"
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cmath>
@@ -2075,6 +2076,67 @@ void testUIExtensions() {
     EXPECT(near(invalid.scale, 1.0));
 }
 
+void testUITextInput() {
+    using namespace Feather2D;
+    UICanvas canvas;
+    auto input = canvas.addElement<UITextInput>();
+    input->bounds = {10, 10, 200, 40};
+    input->maxLength = 8;
+    std::string lastChange;
+    std::string submittedText;
+    input->onChange = [&](const std::string &value) { lastChange = value; };
+    input->onSubmit = [&](const std::string &value) { submittedText = value; };
+
+    UIInput click;
+    click.mousePosition = {20, 20};
+    click.mousePressed = true;
+    click.mouseDown = true;
+    canvas.update(click);
+    EXPECT(input->focused);
+
+    UIInput typing;
+    typing.textInput = "abc";
+    canvas.update(typing);
+    EXPECT(input->text == "abc" && lastChange == "abc");
+
+    UIInput overflow;
+    overflow.textInput = "defgh";
+    canvas.update(overflow);
+    EXPECT(input->text == "abcdefgh" && lastChange == "abcdefgh");
+
+    UIInput backspace;
+    backspace.backspacePressed = true;
+    canvas.update(backspace);
+    EXPECT(input->text == "abcdefg");
+
+    UIInput enter;
+    enter.enterPressed = true;
+    canvas.update(enter);
+    EXPECT(submittedText == "abcdefg");
+
+    input->password = true;
+    input->setText("xyz");
+    EXPECT(input->text == "xyz" && lastChange == "xyz");
+    input->clear();
+    EXPECT(input->text.empty());
+
+    UIInput outside;
+    outside.mousePosition = {300, 300};
+    outside.mousePressed = true;
+    outside.mouseDown = true;
+    canvas.update(outside);
+    EXPECT(!input->focused);
+    UIInput ignored;
+    ignored.textInput = "no";
+    canvas.update(ignored);
+    EXPECT(input->text.empty());
+
+    const auto codepoints = ResourceManager::CollectCodepoints("A中中 a\n");
+    EXPECT(std::find(codepoints.begin(), codepoints.end(), 'A') != codepoints.end());
+    EXPECT(std::find(codepoints.begin(), codepoints.end(), ' ') != codepoints.end());
+    EXPECT(std::count(codepoints.begin(), codepoints.end(), 0x4E2D) == 1);
+}
+
 void testReflection() {
     using namespace Feather2D::Reflection;
     EXPECT(memberCount<ReflectedCard>() == 5);
@@ -2326,6 +2388,7 @@ int main() {
     testSceneEditor();
     testTween();
     testUIExtensions();
+    testUITextInput();
     testReflection();
     testReflectionNestedAndAnnotations();
     testResourceCache();

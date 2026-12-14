@@ -17,6 +17,8 @@ namespace Feather2D {
         static void DrawText(const std::string& text, int x, int y, int fontSize, Color color);
         static void DrawTextEx(const Font& font, const std::string& text, Vector2 position,
                                float fontSize, float spacing, Color color);
+        static Vector2 MeasureTextEx(const Font& font, const std::string& text, float fontSize,
+                                     float spacing = 0.0f);
         static void DrawTexture(const Texture2D& texture, int x, int y, Color tint = WHITE);
         static void DrawTextureRec(const Texture2D& texture, Rectangle source, Vector2 position,
                                    Color tint = WHITE);

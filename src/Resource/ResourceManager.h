@@ -7,6 +7,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "raylib.h"
 #include "Resource/ResourceCache.h"
@@ -22,6 +23,11 @@ namespace Feather2D {
         // The underlying raylib object is unloaded when the last handle is released.
         std::shared_ptr<Texture2D> LoadTexture(const std::string &path);
         std::shared_ptr<Font> LoadFont(const std::string &path, int fontSize = 32);
+        // Loads a font containing ASCII plus every UTF-8 codepoint in glyphText.
+        std::shared_ptr<Font> LoadFontForText(const std::string &path, int fontSize,
+                                              const std::string &glyphText);
+        // Extracts unique UTF-8 codepoints (always includes printable ASCII).
+        static std::vector<int> CollectCodepoints(const std::string &utf8Text);
 
         // Hot reload: reloads from disk and updates the existing cached object
         // in place so all current shared_ptr holders see the new data. If the

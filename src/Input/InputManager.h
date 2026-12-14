@@ -40,6 +40,9 @@ namespace Feather2D {
         Vector2 GetMouseDelta() const { return mouseDelta_; }
         float GetMouseWheelMove() const { return mouseWheel_; }
 
+        // UTF-8 text entered this frame (from raylib GetCharPressed()).
+        const std::string &GetTextInput() const { return textInput_; }
+
         // Named actions. An action can contain several keys and mouse buttons.
         void BindAction(const std::string &action, std::vector<int> keys);
         void BindAction(const std::string &action, std::initializer_list<int> keys);
@@ -82,6 +85,7 @@ namespace Feather2D {
         Vector2 mousePosition_{0, 0};
         Vector2 mouseDelta_{0, 0};
         float mouseWheel_ = 0.0f;
+        std::string textInput_;
 
         std::function<bool(int)> keyProvider_;
         std::function<bool(int)> mouseProvider_;

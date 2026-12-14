@@ -17,6 +17,26 @@ std::string Lower(std::string value) {
                    [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
     return value;
 }
+
+void AppendCodepointUtf8(std::string &out, int codepoint) {
+    if (codepoint <= 0)
+        return;
+    if (codepoint <= 0x7F) {
+        out.push_back(static_cast<char>(codepoint));
+    } else if (codepoint <= 0x7FF) {
+        out.push_back(static_cast<char>(0xC0 | ((codepoint >> 6) & 0x1F)));
+        out.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
+    } else if (codepoint <= 0xFFFF) {
+        out.push_back(static_cast<char>(0xE0 | ((codepoint >> 12) & 0x0F)));
+        out.push_back(static_cast<char>(0x80 | ((codepoint >> 6) & 0x3F)));
+        out.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
+    } else {
+        out.push_back(static_cast<char>(0xF0 | ((codepoint >> 18) & 0x07)));
+        out.push_back(static_cast<char>(0x80 | ((codepoint >> 12) & 0x3F)));
+        out.push_back(static_cast<char>(0x80 | ((codepoint >> 6) & 0x3F)));
+        out.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
+    }
+}
 } // namespace
 
 InputManager &InputManager::Instance() {
@@ -25,6 +45,13 @@ InputManager &InputManager::Instance() {
 }
 
 void InputManager::Update() {
+    textInput_.clear();
+    if (!keyProvider_) {
+        for (int codepoint = ::GetCharPressed(); codepoint != 0;
+             codepoint = ::GetCharPressed())
+            AppendCodepointUtf8(textInput_, codepoint);
+    }
+
     keysPrev_ = std::move(keysDown_);
     keysDown_.clear();
     for (int key = 0; key < kMaxKeyboardKey; ++key) {
@@ -202,6 +229,7 @@ void InputManager::Reset() {
     mousePosition_ = {0, 0};
     mouseDelta_ = {0, 0};
     mouseWheel_ = 0.0f;
+    textInput_.clear();
     keyProvider_ = nullptr;
     mouseProvider_ = nullptr;
 }

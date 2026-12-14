@@ -49,7 +49,7 @@
 #include "Scene/Prefab.h"
 
 // ============ 引擎版本 ============
-#define FEATHER2D_VERSION "2.3.0"
+#define FEATHER2D_VERSION "2.4.0"
 
 
 // ============ 引擎初始化 ============
@@ -174,6 +174,7 @@ using Feather2D::UIElement;
 using Feather2D::UIPanel;
 using Feather2D::UIImage;
 using Feather2D::UILabel;
+using Feather2D::UITextInput;
 using Feather2D::UIButton;
 using Feather2D::UIScrollView;
 using Feather2D::UICanvas;

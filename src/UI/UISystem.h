@@ -24,6 +24,12 @@ namespace Feather2D {
         bool mousePressed = false;
         bool mouseReleased = false;
         float mouseWheel = 0.0f;
+        // UTF-8 text entered this frame and edge-triggered keyboard actions.
+        std::string textInput;
+        bool backspacePressed = false;
+        bool enterPressed = false;
+        bool tabPressed = false;
+        bool escapePressed = false;
         // Set by UICanvas when a higher element blocks the pointer.
         bool pointerBlocked = false;
 
@@ -159,6 +165,30 @@ namespace Feather2D {
         bool scrolling_ = false;
         Vector2 lastMouse_{0, 0};
         void clampScroll();
+    };
+
+    class UITextInput : public UIElement {
+    public:
+        std::string text;
+        std::string placeholder;
+        bool password = false;
+        int maxLength = 32;
+        int fontSize = 20;
+        std::shared_ptr<Font> font;
+        Color backgroundColor{255, 255, 255, 255};
+        Color borderColor{140, 120, 95, 255};
+        Color focusedBorderColor{70, 130, 220, 255};
+        Color textColor{35, 35, 45, 255};
+        Color placeholderColor{150, 145, 140, 255};
+        bool focused = false;
+        std::function<void(const std::string &)> onChange;
+        std::function<void(const std::string &)> onSubmit;
+
+        void setText(const std::string &value);
+        void clear() { setText(""); }
+        const std::string &getText() const { return text; }
+        void update(const UIInput &input) override;
+        void render() const override;
     };
 
     class UICanvas {
