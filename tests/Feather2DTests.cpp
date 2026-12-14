@@ -1,5 +1,6 @@
 #include "Feather2D.h"
 
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -34,6 +35,33 @@ struct ReflectedCard {
     bool rare = false;
     std::string name;
     ReflectedRarity rarity = ReflectedRarity::Common;
+};
+
+struct TableAnnotation {
+    std::array<char, 32> data{};
+    std::size_t length = 0;
+    consteval TableAnnotation() = default;
+    consteval TableAnnotation(const char *text) : data{}, length(0) {
+        while (text && text[length] && length < data.size()) {
+            data[length] = text[length];
+            ++length;
+        }
+    }
+    constexpr std::string_view view() const { return {data.data(), length}; }
+};
+
+struct ReflectedStats {
+    int attack = 0;
+    float speed = 0.0f;
+};
+
+struct [[= TableAnnotation("cards")]] ReflectedNestedCard {
+    [[= Feather2D::Reflection::FieldName("card_id")]] int id = 0;
+    [[= Feather2D::Reflection::Ignore{}]] int internalCode = 0;
+    ReflectedStats stats{};
+    std::vector<int> tags;
+    std::array<float, 3> values{};
+    std::vector<ReflectedStats> upgrades;
 };
 
 // Test object that does not touch raylib drawing.
@@ -2127,6 +2155,102 @@ void testReflection() {
     cJSON_Delete(notObject);
 }
 
+void testReflectionNestedAndAnnotations() {
+    using namespace Feather2D::Reflection;
+
+    EXPECT((hasTypeAnnotation<ReflectedNestedCard, TableAnnotation>()));
+    EXPECT((!hasTypeAnnotation<ReflectedCard, TableAnnotation>()));
+    EXPECT((getTypeAnnotation<ReflectedNestedCard, TableAnnotation>().view() == "cards"));
+
+    EXPECT((hasMemberAnnotation<ReflectedNestedCard, 0, FieldName>()));
+    EXPECT((!hasMemberAnnotation<ReflectedNestedCard, 0, Ignore>()));
+    EXPECT((hasMemberAnnotation<ReflectedNestedCard, 1, Ignore>()));
+    EXPECT((!hasMemberAnnotation<ReflectedNestedCard, 2, Ignore>()));
+    EXPECT((getMemberAnnotation<ReflectedNestedCard, 0, FieldName>().view() == "card_id"));
+    EXPECT((jsonKey<ReflectedNestedCard, 0>().view() == "card_id"));
+    EXPECT((jsonKey<ReflectedNestedCard, 2>().view() == "stats"));
+    EXPECT((isJsonIgnored<ReflectedNestedCard, 1>()));
+    EXPECT((!isJsonIgnored<ReflectedNestedCard, 0>()));
+
+    ReflectedNestedCard card;
+    card.id = 12;
+    card.internalCode = 99;
+    card.stats = {3, 4.5f};
+    card.tags = {1, 2, 3};
+    card.values = {0.5f, 1.5f, 2.5f};
+    card.upgrades = {{1, 1.5f}, {2, 2.5f}};
+
+    cJSON *json = toJSON(card);
+    EXPECT(json != nullptr);
+    const cJSON *idJson = cJSON_GetObjectItem(json, "card_id");
+    EXPECT(cJSON_IsNumber(idJson) && near(idJson->valuedouble, 12.0));
+    EXPECT(cJSON_GetObjectItem(json, "id") == nullptr);
+    EXPECT(cJSON_GetObjectItem(json, "internalCode") == nullptr);
+
+    const cJSON *statsJson = cJSON_GetObjectItem(json, "stats");
+    EXPECT(cJSON_IsObject(statsJson));
+    const cJSON *attackJson = cJSON_GetObjectItem(statsJson, "attack");
+    const cJSON *speedJson = cJSON_GetObjectItem(statsJson, "speed");
+    EXPECT(cJSON_IsNumber(attackJson) && near(attackJson->valuedouble, 3.0));
+    EXPECT(cJSON_IsNumber(speedJson) && near(speedJson->valuedouble, 4.5, 1e-4));
+
+    const cJSON *tagsJson = cJSON_GetObjectItem(json, "tags");
+    EXPECT(cJSON_IsArray(tagsJson) && cJSON_GetArraySize(tagsJson) == 3);
+    const cJSON *tag1 = cJSON_GetArrayItem(tagsJson, 1);
+    EXPECT(cJSON_IsNumber(tag1) && near(tag1->valuedouble, 2.0));
+
+    const cJSON *valuesJson = cJSON_GetObjectItem(json, "values");
+    EXPECT(cJSON_IsArray(valuesJson) && cJSON_GetArraySize(valuesJson) == 3);
+    const cJSON *value2 = cJSON_GetArrayItem(valuesJson, 2);
+    EXPECT(cJSON_IsNumber(value2) && near(value2->valuedouble, 2.5, 1e-4));
+
+    const cJSON *upgradesJson = cJSON_GetObjectItem(json, "upgrades");
+    EXPECT(cJSON_IsArray(upgradesJson) && cJSON_GetArraySize(upgradesJson) == 2);
+    const cJSON *upgrade1 = cJSON_GetArrayItem(upgradesJson, 1);
+    EXPECT(cJSON_IsObject(upgrade1));
+    const cJSON *upAttack = cJSON_GetObjectItem(upgrade1, "attack");
+    const cJSON *upSpeed = cJSON_GetObjectItem(upgrade1, "speed");
+    EXPECT(cJSON_IsNumber(upAttack) && near(upAttack->valuedouble, 2.0));
+    EXPECT(cJSON_IsNumber(upSpeed) && near(upSpeed->valuedouble, 2.5, 1e-4));
+
+    ReflectedNestedCard parsed;
+    parsed.internalCode = 7; // ignored field is left untouched
+    EXPECT(fromJSON(parsed, json));
+    EXPECT(parsed.id == 12);
+    EXPECT(parsed.internalCode == 7);
+    EXPECT(parsed.stats.attack == 3);
+    EXPECT(near(parsed.stats.speed, 4.5, 1e-4));
+    EXPECT(parsed.tags.size() == 3 && parsed.tags[1] == 2 && parsed.tags[2] == 3);
+    EXPECT(near(parsed.values[0], 0.5, 1e-4) && near(parsed.values[2], 2.5, 1e-4));
+    EXPECT(parsed.upgrades.size() == 2 && parsed.upgrades[1].attack == 2);
+    EXPECT(near(parsed.upgrades[1].speed, 2.5, 1e-4));
+
+    // Wrong array length / element type / nested field type fail.
+    ReflectedNestedCard rejected;
+    cJSON *badArray = cJSON_Parse(R"({"values":[1,2]})");
+    EXPECT(!fromJSON(rejected, badArray));
+    cJSON_Delete(badArray);
+    cJSON *badVector = cJSON_Parse(R"({"tags":[1,"no"]})");
+    EXPECT(!fromJSON(rejected, badVector));
+    cJSON_Delete(badVector);
+    cJSON *badNested = cJSON_Parse(R"({"stats":{"attack":"no"}})");
+    EXPECT(!fromJSON(rejected, badNested));
+    cJSON_Delete(badNested);
+
+    // Missing nested/vector/array fields keep existing values.
+    cJSON *partial = cJSON_Parse(R"({"card_id":5})");
+    ReflectedNestedCard kept;
+    kept.tags = {9};
+    kept.values = {1.0f, 2.0f, 3.0f};
+    kept.stats = {8, 9.0f};
+    EXPECT(fromJSON(kept, partial));
+    EXPECT(kept.id == 5 && kept.tags.size() == 1 && kept.tags[0] == 9);
+    EXPECT(kept.stats.attack == 8 && near(kept.stats.speed, 9.0, 1e-4));
+    cJSON_Delete(partial);
+
+    cJSON_Delete(json);
+}
+
 void testResourceCache() {
     Feather2D::ResourceCache<int> cache;
     int created = 0;
@@ -2203,6 +2327,7 @@ int main() {
     testTween();
     testUIExtensions();
     testReflection();
+    testReflectionNestedAndAnnotations();
     testResourceCache();
     if (failures == 0)
         std::printf("All engine checks passed\n");

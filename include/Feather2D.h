@@ -49,7 +49,7 @@
 #include "Scene/Prefab.h"
 
 // ============ 引擎版本 ============
-#define FEATHER2D_VERSION "2.2.0"
+#define FEATHER2D_VERSION "2.3.0"
 
 
 // ============ 引擎初始化 ============

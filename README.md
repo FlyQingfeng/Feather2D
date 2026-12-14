@@ -2,7 +2,7 @@
 
 基于 **C++26 + raylib + cJSON + CMake** 的轻量级 2D 游戏引擎，以静态库目标 `Feather2D` 提供，供多个游戏项目复用的独立仓库。
 
-当前版本：`2.2.0`
+当前版本：`2.3.0`
 
 > 要求：CMake 3.25+，GCC 16+（使用 `-std=c++26 -freflection` 启用 C++26 反射）。
 > CMake 目标 `Feather2D` 会通过 `PUBLIC` 编译选项自动向使用方传递 `-freflection`。
@@ -50,7 +50,10 @@ Feather2D
 - **特效**：粒子系统、对象池
 - **编辑器**：运行时选择、拖拽、网格吸附、删除
 - **音频**：独立音频线程、命令队列、音效/音乐、音量与静音
-- **反射（C++26 std::meta）**：成员枚举、成员名查询、成员反射访问/遍历、基于反射的 JSON 序列化与反序列化（支持 bool / 整数 / 浮点 / 枚举 / std::string 字段）
+- **反射（C++26 std::meta）**：成员枚举、成员名查询、成员反射访问/遍历、基于反射的 JSON 序列化与反序列化
+  - 字段类型：bool / 整数 / 浮点 / 枚举 / std::string
+  - 复合类型：嵌套反射结构体、std::vector<T>、std::array<T, N>（可递归嵌套）
+  - 注解：`FieldName("json_key")` 自定义 JSON 字段名，`Ignore{}` 跳过字段，`hasTypeAnnotation / getTypeAnnotation / hasMemberAnnotation / getMemberAnnotation` 支持自定义结构体注解
 
 ## 构建与测试（独立构建）
 
@@ -122,28 +125,41 @@ int main() {
 ```cpp
 #include "Feather2D.h"
 
-struct Card {
-    int id = 0;
-    float power = 0.0f;
-    bool rare = false;
-    std::string name;
+struct Stats {
+    int attack = 0;
+    float speed = 0.0f;
 };
 
-Card card{1, 3.5f, true, "Fireball"};
+struct Card {
+    [[= Feather2D::Reflection::FieldName("card_id")]] int id = 0;
+    [[= Feather2D::Reflection::Ignore{}]] int internalCode = 0;
+    std::string name;
+    Stats stats;
+    std::vector<int> tags;
+    std::array<float, 3> values;
+    std::vector<Stats> upgrades;
+};
 
-// 枚举成员
-static_assert(Feather2D::Reflection::memberCount<Card>() == 4);
-static_assert(Feather2D::Reflection::memberName<Card, 3>() == "name");
+Card card;
+card.id = 42;
+card.name = "Fireball";
+card.stats = {3, 4.5f};
+card.tags = {1, 2, 3};
+card.values = {0.5f, 1.5f, 2.5f};
+card.upgrades = {{1, 1.5f}, {2, 2.5f}};
 
-// 反射地读取/修改成员
-Feather2D::Reflection::getMember<Card, 0>(card) = 42;
+static_assert(Feather2D::Reflection::memberCount<Card>() == 7);
+static_assert(Feather2D::Reflection::memberName<Card, 2>() == "name");
 
-// 基于反射的 JSON 序列化
+// 基于反射的 JSON 序列化：id 输出为 "card_id"，internalCode 被跳过；
+// 嵌套结构体、vector 和 array 递归序列化。
 cJSON *json = Feather2D::Reflection::toJSON(card);
 Card parsed;
 Feather2D::Reflection::fromJSON(parsed, json);
 cJSON_Delete(json);
 ```
+
+注解类型需要是 structural type；字符串注解可使用 `FieldName`（容量 64 字节）或自定义相同形式的 `consteval` 构造结构体。
 
 更多模块用法示例可参考各模块头文件与下游项目（如 SuperMario）的接入代码。
 
