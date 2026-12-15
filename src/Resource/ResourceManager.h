@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-#include "raylib.h"
+#include "FeatherTypes.h"
 #include "Resource/ResourceCache.h"
 
 namespace Feather2D {
@@ -28,6 +28,8 @@ namespace Feather2D {
                                               const std::string &glyphText);
         // Extracts unique UTF-8 codepoints (always includes printable ASCII).
         static std::vector<int> CollectCodepoints(const std::string &utf8Text);
+        static int ReadCodepoint(const char *utf8, int &bytes);
+        static bool HasGlyph(const Font &font, int codepoint);
 
         // Hot reload: reloads from disk and updates the existing cached object
         // in place so all current shared_ptr holders see the new data. If the

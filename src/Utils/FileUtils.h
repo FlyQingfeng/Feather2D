@@ -13,6 +13,7 @@ namespace Feather2D {
 
     class FileUtils {
     public:
+        static std::string ApplicationDirectory();
         // 打开文件
         static std::ifstream OpenRead(const std::string& path);
         static std::ofstream OpenWrite(const std::string& path);

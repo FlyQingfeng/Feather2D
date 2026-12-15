@@ -1,4 +1,5 @@
 #include "InputManager.h"
+#include "raylib.h"
 
 #include <algorithm>
 #include <cctype>

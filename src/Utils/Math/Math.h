@@ -3,7 +3,7 @@
 #ifndef MATHCPP_H
 #define MATHCPP_H
 
-#include "raymath.h"
+#include "FeatherTypes.h"
 #include <string>
 
 

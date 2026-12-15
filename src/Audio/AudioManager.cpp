@@ -1,4 +1,5 @@
 #include "AudioManager.h"
+#include "raylib.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -91,15 +92,23 @@ void AudioManager::run() {
     CloseAudioDevice();
 }
 
+void AudioManager::storeSound(const std::string &name, Sound sound) {
+    if (!sound.stream.buffer)
+        return;
+    if (sounds.count(name))
+        UnloadSound(sounds.at(name));
+    sounds[name] = sound;
+    SetSoundVolume(sound, playbackSfxVolume);
+}
 void AudioManager::LoadSound(const std::string &name, const std::string &path) {
-    enqueue([this, name, path] {
-        Sound sound = ::LoadSound(path.c_str());
-        if (!sound.stream.buffer)
-            return;
-        if (sounds.count(name))
-            UnloadSound(sounds.at(name));
-        sounds[name] = sound;
-        SetSoundVolume(sound, playbackSfxVolume);
+    enqueue([this, name, path] { storeSound(name, ::LoadSound(path.c_str())); });
+}
+void AudioManager::LoadPcm16(const std::string &name, std::vector<short> samples, unsigned sampleRate) {
+    if (samples.empty() || !sampleRate)
+        return;
+    enqueue([this, name, samples = std::move(samples), sampleRate]() mutable {
+        Wave wave{static_cast<unsigned>(samples.size()), sampleRate, 16, 1, samples.data()};
+        storeSound(name, ::LoadSoundFromWave(wave));
     });
 }
 void AudioManager::PlaySound(const std::string &name) {

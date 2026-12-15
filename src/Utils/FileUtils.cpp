@@ -1,8 +1,13 @@
 #include "Utils/FileUtils.h"
+#include "raylib.h"
 #include "Feather2D.h"
 #include <filesystem>
 
 namespace Feather2D {
+
+std::string FileUtils::ApplicationDirectory() {
+    return ::GetApplicationDirectory();
+}
 
 std::filesystem::path FileUtils::ToPath(const std::string& path) {
     return std::filesystem::path(

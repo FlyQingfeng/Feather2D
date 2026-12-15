@@ -1,4 +1,5 @@
 #include "UISystem.h"
+#include "raylib.h"
 
 #include <algorithm>
 #include <cmath>

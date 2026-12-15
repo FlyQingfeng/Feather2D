@@ -5,7 +5,7 @@
 #ifndef FEATHER2D_CAMERAUTILS_H
 #define FEATHER2D_CAMERAUTILS_H
 
-#include "raylib.h"
+#include "FeatherTypes.h"
 
 namespace Feather2D {
 

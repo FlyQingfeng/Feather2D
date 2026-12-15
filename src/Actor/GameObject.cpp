@@ -1,5 +1,6 @@
 // Feather2D/src/Core/GameObject.cpp
 #include "GameObject.h"
+#include "raylib.h"
 #include "Scene/SceneBase.h"
 #include <iostream>
 

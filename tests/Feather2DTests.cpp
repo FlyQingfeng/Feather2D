@@ -1,5 +1,9 @@
 #include "Feather2D.h"
 
+#if defined(RAYLIB_FUNCTIONS_H) || defined(RAYMATH_H)
+#error "Feather2D.h must not expose backend function declarations"
+#endif
+
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -26,6 +30,19 @@ int failures = 0;
 
 bool near(double a, double b, double eps = 1e-6) {
     return std::fabs(a - b) <= eps;
+}
+
+void testWindowConfig() {
+    using namespace Feather2D;
+    const WindowConfig defaults;
+    EXPECT(defaults.exitKey == KEY_ESCAPE && !defaults.resizable && !defaults.msaa4x);
+    EXPECT(!defaults.fit.has_value());
+    // Invalid requests must be rejected before creating a native window.
+    EXPECT(!initialize("test", 0, 800));
+    EXPECT(!initialize("test", 1280, 800, {.fit = MonitorFit{1400, 500}}));
+    EXPECT(!initialize("test", 1280, 800, {.fit = MonitorFit{800, 500, -1, 10}}));
+    constexpr auto tint = Renderer::ColorFromRGBA(0x12345678);
+    static_assert(tint.r == 0x12 && tint.g == 0x34 && tint.b == 0x56 && tint.a == 0x78);
 }
 
 enum class ReflectedRarity { Common = 0, Rare = 1, Epic = 2 };
@@ -2364,7 +2381,8 @@ void testResourceCache() {
 } // namespace
 
 int main() {
-    SetTraceLogLevel(LOG_ERROR);
+    Feather2D::setTraceLogLevel(LOG_ERROR);
+    testWindowConfig();
     testGameObjectScale();
     testSceneBaseObjects();
     testSceneManager();

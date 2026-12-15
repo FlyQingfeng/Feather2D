@@ -906,6 +906,12 @@ typedef char *(*LoadFileTextCallback)(const char *fileName);            // FileI
 typedef bool (*SaveFileTextCallback)(const char *fileName, char *text); // FileIO: Save text data
 
 //------------------------------------------------------------------------------------
+// Feather2D modification: allow the public type header to omit function
+// declarations. Backend translation units may include the full header later.
+#endif // RAYLIB_H
+
+#if !defined(FEATHER2D_RAYLIB_TYPES_ONLY) && !defined(RAYLIB_FUNCTIONS_H)
+#define RAYLIB_FUNCTIONS_H
 // Global Variables Definition
 //------------------------------------------------------------------------------------
 // It's lonely here...
@@ -1565,4 +1571,4 @@ RLAPI void DetachAudioStreamProcessor(AudioStream stream, AudioCallback processo
 }
 #endif
 
-#endif // RAYLIB_H
+#endif // RAYLIB_FUNCTIONS_H

@@ -1,4 +1,5 @@
 #include "Math.h"
+#include "raymath.h"
 
 Vec3::Vec3()
 {

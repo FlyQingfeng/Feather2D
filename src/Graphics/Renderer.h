@@ -6,13 +6,30 @@
 #define SUPERMARIO_RENDERER_H
 
 
-#include "raylib.h"
+#include "FeatherTypes.h"
+#include <cstdint>
 #include <string>
 
 namespace Feather2D {
 
     class Renderer {
     public:
+        static constexpr Color ColorFromRGBA(std::uint32_t rgba) {
+            return {static_cast<unsigned char>(rgba >> 24), static_cast<unsigned char>(rgba >> 16),
+                    static_cast<unsigned char>(rgba >> 8), static_cast<unsigned char>(rgba)};
+        }
+        static Color Fade(Color color, float alpha);
+        static int MeasureText(const std::string &text, int fontSize);
+        static void DrawRectangleRounded(Rectangle rect, float roundness, int segments, Color color);
+        static void DrawEllipse(int x, int y, float radiusX, float radiusY, Color color);
+        static void DrawLineEx(Vector2 start, Vector2 end, float thickness, Color color);
+        static void BeginScissorMode(int x, int y, int width, int height);
+        static void EndScissorMode();
+        static RenderTexture2D LoadRenderTexture(int width, int height);
+        static void UnloadRenderTexture(RenderTexture2D &target);
+        static void BeginTextureMode(const RenderTexture2D &target);
+        static void EndTextureMode();
+        static void SetTextureFilter(Texture2D &texture, TextureFilter filter);
         static void ClearBackground(Color color);
         static void DrawText(const std::string& text, int x, int y, int fontSize, Color color);
         static void DrawTextEx(const Font& font, const std::string& text, Vector2 position,

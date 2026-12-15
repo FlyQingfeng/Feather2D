@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(Feather2D VERSION 2.4 LANGUAGES CXX C)
+project(Feather2D VERSION 2.5 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -40,11 +40,47 @@ target_include_directories(cjson PUBLIC
 
 
 
+# ============ 网络：离线解包 standalone Asio，不向游戏暴露系统头文件 ============
+set(ASIO_ARCHIVE "${LIBS_ROOT}/asio/asio-1.34.2.tar.gz")
+set(ASIO_DIR "${CMAKE_CURRENT_BINARY_DIR}/asio-asio-1-34-2/asio")
+file(SHA256 "${ASIO_ARCHIVE}" ASIO_HASH)
+if(NOT ASIO_HASH STREQUAL "f3bac015305fbb700545bd2959fbc52d75a1ec2e05f9c7f695801273ceb78cf5")
+    message(FATAL_ERROR "Asio archive checksum mismatch: ${ASIO_ARCHIVE}")
+endif()
+if(NOT EXISTS "${ASIO_DIR}/.extracted")
+    file(ARCHIVE_EXTRACT INPUT "${ASIO_ARCHIVE}" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}"
+            PATTERNS "asio-asio-1-34-2/asio/include/*")
+    file(TOUCH "${ASIO_DIR}/.extracted")
+endif()
+
+add_library(feather2d_asio INTERFACE)
+target_include_directories(feather2d_asio SYSTEM INTERFACE "${ASIO_DIR}/include")
+target_compile_definitions(feather2d_asio INTERFACE ASIO_STANDALONE ASIO_NO_DEPRECATED)
+if(WIN32)
+    target_compile_definitions(feather2d_asio INTERFACE _WIN32_WINNT=0x0A00 WIN32_LEAN_AND_MEAN NOMINMAX)
+endif()
+
+# Keep Asio's Windows macros private. The transport is independently usable
+# without raylib or reflection. GCC 16 MinGW's static libstdc++ has duplicate
+# constexpr exception symbols when Asio is compiled in C++26 mode.
+find_package(Threads REQUIRED)
+add_library(Feather2DNetwork OBJECT src/Network/Network.cpp)
+add_library(Feather2D::Network ALIAS Feather2DNetwork)
+target_include_directories(Feather2DNetwork PUBLIC "${FEATHER2D_ROOT}/src")
+target_link_libraries(Feather2DNetwork PUBLIC Threads::Threads PRIVATE feather2d_asio)
+if(WIN32)
+    target_link_libraries(Feather2DNetwork PUBLIC ws2_32 mswsock iphlpapi)
+endif()
+if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    set_target_properties(Feather2DNetwork PROPERTIES CXX_STANDARD 23)
+endif()
+
 # ============ 收集引擎源文件 ============
 file(GLOB_RECURSE FEATHER2D_SOURCES CONFIGURE_DEPENDS
         "${FEATHER2D_ROOT}/src/*.cpp"
         "${FEATHER2D_ROOT}/src/*.c"
 )
+list(FILTER FEATHER2D_SOURCES EXCLUDE REGEX "/src/Network/")
 
 # ============ 创建引擎库 ============
 add_library(${PROJECT_NAME} STATIC ${FEATHER2D_SOURCES})
@@ -59,16 +95,17 @@ target_include_directories(${PROJECT_NAME} PUBLIC
         # 引擎内部头文件
         ${FEATHER2D_ROOT}/src
         # 第三方库头文件
-        ${RAYLIB_PATH}/include
+        ${RAYLIB_PATH}
         ${CJSON_PATH}/include
+        PRIVATE ${RAYLIB_PATH}/include
 )
 
 # ============ 链接第三方库 ============
-find_package(Threads REQUIRED)
 target_link_libraries(${PROJECT_NAME} PUBLIC
         Threads::Threads
-        raylib
         cjson
+        Feather2DNetwork
+        PRIVATE raylib
 )
 
 # ============ 平台特定链接 ============
@@ -104,6 +141,10 @@ install(TARGETS ${PROJECT_NAME}
 install(DIRECTORY ${FEATHER2D_ROOT}/include/
         DESTINATION include/Feather2D
 )
+install(DIRECTORY src/ DESTINATION include/Feather2D FILES_MATCHING PATTERN "*.h")
+install(FILES "${RAYLIB_PATH}/FeatherTypes.h" DESTINATION include/Feather2D)
+install(FILES "${RAYLIB_PATH}/include/raylib.h" DESTINATION include/Feather2D/include)
+install(FILES "${CJSON_PATH}/include/cJSON.h" DESTINATION include/Feather2D)
 
 if(BUILD_TESTING)
     add_executable(Feather2DTests tests/Feather2DTests.cpp)
@@ -120,6 +161,15 @@ if(BUILD_TESTING)
                 VERBATIM)
     endif()
     add_test(NAME feather2d COMMAND Feather2DTests)
+
+    add_executable(NetworkTests tests/NetworkTests.cpp)
+    target_link_libraries(NetworkTests PRIVATE Feather2D::Network feather2d_asio)
+    if(MINGW)
+        set_target_properties(NetworkTests PROPERTIES CXX_STANDARD 23)
+        target_link_options(NetworkTests PRIVATE -static)
+    endif()
+    add_test(NAME feather2d_network COMMAND NetworkTests)
+    set_tests_properties(feather2d_network PROPERTIES TIMEOUT 30)
 endif()
 
 message(STATUS "  Feather2D: ${PROJECT_NAME} configured")

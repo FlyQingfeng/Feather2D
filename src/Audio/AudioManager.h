@@ -13,7 +13,7 @@
 #include <vector>
 #include <string>
 #include <unordered_map>
-#include "raylib.h"
+#include "FeatherTypes.h"
 
 namespace Feather2D {
 
@@ -25,6 +25,8 @@ namespace Feather2D {
         void Shutdown();
 
         void LoadSound(const std::string& name, const std::string& path);
+        // Mono signed 16-bit PCM. The audio thread owns the samples until upload.
+        void LoadPcm16(const std::string &name, std::vector<short> samples, unsigned sampleRate);
         void PlaySound(const std::string& name);
         void StopSound(const std::string& name);
 
@@ -46,6 +48,7 @@ namespace Feather2D {
         ~AudioManager();
 
         void UpdateAllVolumes();
+        void storeSound(const std::string &name, Sound sound);
         void enqueue(std::function<void()> command);
         void run();
 

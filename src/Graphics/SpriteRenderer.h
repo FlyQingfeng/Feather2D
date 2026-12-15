@@ -10,7 +10,7 @@
 #include <string>
 
 #include "Component/Component.h"
-#include "raylib.h"
+#include "FeatherTypes.h"
 
 namespace Feather2D {
 

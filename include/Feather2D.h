@@ -6,8 +6,7 @@
 #define FEATHER2D_H
 
 // ============ 第三方基础库 ============
-#include "raylib.h"
-#include "raymath.h"
+#include "FeatherTypes.h"
 #include "cJSON.h"
 
 // ============ 基础类型与日志 ============
@@ -16,11 +15,13 @@
 
 // ============ 核心模块 ============
 #include "Core/FixedTimestep.h"
+#include "Core/Window.h"
 #include "Core/Timer.h"
 #include "Core/FileWatcher.h"
 #include "Core/StateMachine.h"
 #include "Core/Tween.h"
 #include "Event/EventBus.h"
+#include "Network/Network.h"
 #include "Input/InputManager.h"
 #include "Core/ObjectPool.h"
 #include "Resource/ResourceManager.h"
@@ -49,7 +50,7 @@
 #include "Scene/Prefab.h"
 
 // ============ 引擎版本 ============
-#define FEATHER2D_VERSION "2.4.0"
+#define FEATHER2D_VERSION "2.5.0"
 
 
 // ============ 引擎初始化 ============
@@ -69,7 +70,7 @@ namespace Feather2D {
         static GameEngine& getEngine();
         ~GameEngine()= default;
 
-        static bool initialize(const char* title, int width, int height);
+        static bool initialize(const char* title, int width, int height, const WindowConfig &config = {});
         static void shutdown();
         // 每帧调用：更新输入状态并驱动 SceneManager 单例。
         static void update();
@@ -88,7 +89,7 @@ namespace Feather2D {
 
 
     // 初始化引擎
-    bool initialize(const char* title, int width, int height);
+    bool initialize(const char* title, int width, int height, const WindowConfig &config = {});
 
     // 关闭引擎
     void shutdown();
@@ -120,7 +121,6 @@ namespace Feather2D {
     // 获取屏幕高度
     int getScreenHeight();
 
-    void setTraceLogLevel(int logLevel);
 }
 
 // ============ 便捷导入 ============

@@ -10,7 +10,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "raylib.h"
+#include "FeatherTypes.h"
 #include "cJSON.h"
 
 namespace Feather2D {

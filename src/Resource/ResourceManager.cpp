@@ -1,4 +1,5 @@
 #include "ResourceManager.h"
+#include "raylib.h"
 
 #include <filesystem>
 #include <functional>
@@ -86,6 +87,15 @@ std::shared_ptr<Texture2D> ResourceManager::ReloadTexture(const std::string &pat
     return existing;
 }
 
+int ResourceManager::ReadCodepoint(const char *utf8, int &bytes) {
+    return ::GetCodepoint(utf8, &bytes);
+}
+
+bool ResourceManager::HasGlyph(const Font &font, int codepoint) {
+    return font.glyphs && font.glyphCount > 0 &&
+           font.glyphs[::GetGlyphIndex(font, codepoint)].value == codepoint;
+}
+
 std::vector<int> ResourceManager::CollectCodepoints(const std::string &utf8Text) {
     std::set<int> codepoints;
     for (int c = 32; c <= 126; ++c)
@@ -133,9 +143,21 @@ std::shared_ptr<Font> ResourceManager::LoadFontForText(const std::string &path, 
     return fonts_.Get(key, [normalized, fontSize,
                             codepoints](const std::string &) -> std::shared_ptr<Font> {
         std::vector<int> mutableCodepoints = codepoints;
-        Font font = ::LoadFontEx(normalized.c_str(), fontSize, mutableCodepoints.data(),
-                                 static_cast<int>(mutableCodepoints.size()));
-        if (font.texture.id == 0) {
+        Font font{};
+        // raylib 4.2 does not dispatch .ttc by extension. Its TTF loader
+        // can read the first face from the same bytes.
+        if (normalized.ends_with(".ttc") || normalized.ends_with(".TTC")) {
+            unsigned bytes = 0;
+            if (auto *data = ::LoadFileData(normalized.c_str(), &bytes)) {
+                font = ::LoadFontFromMemory(".ttf", data, static_cast<int>(bytes), fontSize,
+                                            mutableCodepoints.data(), static_cast<int>(mutableCodepoints.size()));
+                ::UnloadFileData(data);
+            }
+        } else {
+            font = ::LoadFontEx(normalized.c_str(), fontSize, mutableCodepoints.data(),
+                                static_cast<int>(mutableCodepoints.size()));
+        }
+        if (font.texture.id == 0 || font.texture.id == ::GetFontDefault().texture.id) {
             FEATHER2D_LOG_ERROR("无法加载字体：%s", normalized.c_str());
             return nullptr;
         }

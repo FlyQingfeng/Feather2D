@@ -5,7 +5,7 @@
 #ifndef FEATHER2D_CAMERA2DFOLLOW_H
 #define FEATHER2D_CAMERA2DFOLLOW_H
 
-#include "raylib.h"
+#include "FeatherTypes.h"
 
 namespace Feather2D {
 

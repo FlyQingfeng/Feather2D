@@ -7,7 +7,7 @@
 
 #include <vector>
 
-#include "raylib.h"
+#include "FeatherTypes.h"
 
 namespace Feather2D {
 

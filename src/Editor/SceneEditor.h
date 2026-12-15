@@ -10,7 +10,7 @@
 
 #include "Graphics/CameraUtils.h"
 #include "Scene/SceneBase.h"
-#include "raylib.h"
+#include "FeatherTypes.h"
 
 namespace Feather2D {
 

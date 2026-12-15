@@ -3,6 +3,7 @@
 //
 
 #include "Actor.h"
+#include "raylib.h"
 
 namespace Feather2D {
     bool Actor::init() {

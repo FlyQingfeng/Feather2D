@@ -10,7 +10,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "raylib.h"
+#include "FeatherTypes.h"
 
 namespace Feather2D {
 
@@ -79,9 +79,10 @@ namespace Feather2D {
         bool raycast(Vector2 origin, Vector2 direction, float maxDistance,
                      RaycastHit2D &hit) const;
 
+        static bool overlaps(const Rectangle &a, const Rectangle &b);
+
     private:
         static bool canCollide(const PhysicsBody &a, const PhysicsBody &b);
-        static bool overlaps(const Rectangle &a, const Rectangle &b);
 
         std::vector<PhysicsBody> bodies_;
         Vector2 gravity_{0.0f, 1000.0f};

@@ -5,14 +5,68 @@
 #include "Feather2D.h"
 
 #include "raylib.h"
+#include <algorithm>
+#include <cstdarg>
+#include <cstdio>
+#include <numeric>
+
 namespace Feather2D {
     GameEngine & GameEngine::getEngine() {
         static GameEngine instance;
         return instance;
     }
 
-    bool GameEngine::initialize(const char *title, int width, int height) {
-        ::InitWindow( width, height, title);
+    MonitorInfo Window::currentMonitor() {
+        const int index = ::GetCurrentMonitor();
+        const auto origin = ::GetMonitorPosition(index);
+        return {index, int(origin.x), int(origin.y), ::GetMonitorWidth(index), ::GetMonitorHeight(index)};
+    }
+
+    bool Window::isFocused() { return ::IsWindowFocused(); }
+    void *Window::nativeHandle() { return ::GetWindowHandle(); }
+    void Window::setCursor(int cursor) { ::SetMouseCursor(cursor); }
+    bool Window::runsWhenMinimized() { return ::IsWindowState(FLAG_WINDOW_ALWAYS_RUN); }
+    void Window::setRunWhenMinimized(bool enabled) {
+        if (enabled)
+            ::SetWindowState(FLAG_WINDOW_ALWAYS_RUN);
+        else
+            ::ClearWindowState(FLAG_WINDOW_ALWAYS_RUN);
+    }
+
+    double getTime() { return ::GetTime(); }
+    int getFPS() { return ::GetFPS(); }
+
+    bool GameEngine::initialize(const char *title, int width, int height, const WindowConfig &config) {
+        if (!title || width <= 0 || height <= 0)
+            return false;
+        if (config.fit) {
+            const auto &fit = *config.fit;
+            if (fit.minWidth <= 0 || fit.minHeight <= 0 || fit.minWidth > width || fit.minHeight > height ||
+                fit.marginX < 0 || fit.marginY < 0)
+                return false;
+        }
+        unsigned flags = 0;
+        if (config.resizable) flags |= FLAG_WINDOW_RESIZABLE;
+        if (config.msaa4x) flags |= FLAG_MSAA_4X_HINT;
+        if (config.hidden) flags |= FLAG_WINDOW_HIDDEN;
+        ::SetConfigFlags(flags);
+        ::InitWindow(width, height, title);
+        if (!::IsWindowReady())
+            return false;
+        ::SetExitKey(config.exitKey.value_or(KEY_NULL));
+        if (config.fit) {
+            const auto &fit = *config.fit;
+            const auto m = Window::currentMonitor();
+            const int units = std::gcd(width, height);
+            const int w = width / units, h = height / units;
+            const int minUnits = std::max(1 + (fit.minWidth - 1) / w, 1 + (fit.minHeight - 1) / h);
+            const int scale = std::clamp(std::min((m.width - fit.marginX) / w,
+                                                  (m.height - fit.marginY) / h), minUnits, units);
+            if (config.resizable)
+                ::SetWindowMinSize(fit.minWidth, fit.minHeight);
+            ::SetWindowSize(w * scale, h * scale);
+            ::SetWindowPosition(m.x + (m.width - w * scale) / 2, m.y + (m.height - h * scale) / 2);
+        }
 
 #ifdef FEATHER2D_DEBUG
         setTraceLogLevel(LOG_DEBUG);
@@ -67,8 +121,8 @@ namespace Feather2D {
     }
 
     // 初始化引擎
-    bool initialize(const char* title, int width, int height) {
-        return GameEngine::getEngine().initialize(title, width, height);
+    bool initialize(const char* title, int width, int height, const WindowConfig &config) {
+        return GameEngine::initialize(title, width, height, config);
     }
 
     // 关闭引擎
@@ -123,5 +177,14 @@ namespace Feather2D {
 
     void setTraceLogLevel(int logLevel) {
         SetTraceLogLevel(logLevel);
+    }
+
+    void logMessage(int level, const char *format, ...) {
+        char text[1024]{};
+        std::va_list args;
+        va_start(args, format);
+        std::vsnprintf(text, sizeof(text), format, args);
+        va_end(args);
+        ::TraceLog(level, "%s", text);
     }
 }
